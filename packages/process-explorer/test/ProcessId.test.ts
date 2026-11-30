@@ -1,4 +1,5 @@
-import { beforeEach, expect, jest, test } from '@jest/globals'
+import type { IProcessInfo } from '@vscode/windows-process-tree'
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 
 type ExecFileCallback = (
   error: Error | null,
@@ -14,14 +15,31 @@ const execFile =
     ) => void
   >()
 
+const getProcessList =
+  jest.fn<(pid: number, flags: number) => Promise<IProcessInfo[] | undefined>>()
+
 jest.unstable_mockModule('node:child_process', () => ({
   execFile,
 }))
+jest.unstable_mockModule(
+  '../src/parts/GetWindowsProcessList/GetWindowsProcessList.ts',
+  () => ({ getProcessList }),
+)
 
 const ProcessId = await import('../src/parts/ProcessId/ProcessId.ts')
+const { platform: originalPlatform } = process
+
+const setPlatform = (platform: NodeJS.Platform): void => {
+  Object.defineProperty(process, 'platform', { value: platform })
+}
 
 beforeEach(() => {
   jest.clearAllMocks()
+  setPlatform('linux')
+})
+
+afterEach(() => {
+  setPlatform(originalPlatform)
 })
 
 test('getMainProcessId - default returns parent process id', async () => {
@@ -76,14 +94,44 @@ test('getMainProcessId - remote uses its own root instead of the local parent', 
     }),
   ).toBe(remoteRootPid)
   expect(execFile).toHaveBeenCalledWith(
-    process.platform === 'win32' ? 'powershell.exe' : 'ps',
-    process.platform === 'win32'
-      ? [
-          '-NoProfile',
-          '-Command',
-          '(Get-CimInstance Win32_Process -Filter "ProcessId = 42").ParentProcessId',
-        ]
-      : ['-o', 'ppid=', '-p', '42'],
+    'ps',
+    ['-o', 'ppid=', '-p', '42'],
     expect.any(Function),
   )
 })
+
+test('getMainProcessId - Windows remote gets its root from the process tree', async () => {
+  setPlatform('win32')
+  getProcessList.mockResolvedValue([{ name: 'node.exe', pid: 42, ppid: 41 }])
+
+  await expect(
+    ProcessId.getMainProcessId({
+      childProcessId: 42,
+      includeElectronData: false,
+    }),
+  ).resolves.toBe(41)
+  expect(getProcessList).toHaveBeenCalledWith(42, 3)
+  expect(execFile).not.toHaveBeenCalled()
+})
+
+test.each([
+  { description: 'missing snapshot', processes: undefined },
+  { description: 'empty snapshot', processes: [] },
+  {
+    description: 'missing parent PID',
+    processes: [{ name: 'node.exe', pid: 42, ppid: 0 }],
+  },
+])(
+  'getMainProcessId - Windows remote falls back for $description',
+  async ({ processes }) => {
+    setPlatform('win32')
+    getProcessList.mockResolvedValue(processes)
+
+    await expect(
+      ProcessId.getMainProcessId({
+        childProcessId: 42,
+        includeElectronData: false,
+      }),
+    ).resolves.toBe(process.ppid)
+  },
+)
