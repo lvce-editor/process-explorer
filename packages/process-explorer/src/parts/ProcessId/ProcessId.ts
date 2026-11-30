@@ -1,5 +1,7 @@
 import { execFile as execFileCallback } from 'node:child_process'
 import { promisify } from 'node:util'
+import * as GetWindowsProcessList from '../GetWindowsProcessList/GetWindowsProcessList.ts'
+import * as WindowsProcessTreeDataFlag from '../WindowsProcessTreeDataFlag/WindowsProcessTreeDataFlag.ts'
 
 const execFile = promisify(execFileCallback)
 
@@ -17,12 +19,12 @@ const getParentProcessIdUnix = async (pid: number): Promise<number> => {
 }
 
 const getParentProcessIdWindows = async (pid: number): Promise<number> => {
-  const { stdout } = await execFile('powershell.exe', [
-    '-NoProfile',
-    '-Command',
-    `(Get-CimInstance Win32_Process -Filter "ProcessId = ${pid}").ParentProcessId`,
-  ])
-  return parseProcessId(stdout)
+  // Concurrent snapshots share their data flags in windows-process-tree.
+  const processes = await GetWindowsProcessList.getProcessList(
+    pid,
+    WindowsProcessTreeDataFlag.CommandLine | WindowsProcessTreeDataFlag.Memory,
+  )
+  return processes?.[0]?.ppid || 0
 }
 
 const getParentProcessId = async (pid: number): Promise<number> => {
