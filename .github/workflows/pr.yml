@@ -134,7 +134,6 @@ jobs:
         shell: bash
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
-          PROCESS_EXPLORER_RECONNECT_TRACE: '1'
       - name: Export process explorer browser timeline
         if: always()
         run: node packages/e2e/export-process-explorer-reconnect-trace.mjs
