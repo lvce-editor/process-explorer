@@ -15,12 +15,23 @@ export const listProcessesWithMemoryUsage = async (
   includeElectronData = true,
   electronPidMap?: PidMap,
 ): Promise<readonly ProcessItem[]> => {
+  const traceReconnect = process.env.PROCESS_EXPLORER_RECONNECT_TRACE === '1'
+  if (traceReconnect) {
+    console.error(
+      `[process-explorer-request] ${Date.now()} ${process.pid} list-start ${rootPid}`,
+    )
+  }
   try {
     const processList = await GetWindowsProcessList.getProcessList(
       rootPid,
       WindowsProcessTreeDataFlag.CommandLine |
         WindowsProcessTreeDataFlag.Memory,
     )
+    if (traceReconnect) {
+      console.error(
+        `[process-explorer-request] ${Date.now()} ${process.pid} tree-result ${processList?.length ?? 'missing'}`,
+      )
+    }
     if (!processList) {
       throw new VError(`Root process ${rootPid} not found`)
     }
@@ -34,8 +45,18 @@ export const listProcessesWithMemoryUsage = async (
       rootPid,
       pidMap,
     )
+    if (traceReconnect) {
+      console.error(
+        `[process-explorer-request] ${Date.now()} ${process.pid} list-result ${result.length}`,
+      )
+    }
     return result
   } catch (error) {
+    if (traceReconnect) {
+      console.error(
+        `[process-explorer-request] ${Date.now()} ${process.pid} list-error`,
+      )
+    }
     throw new VError(error, `Failed to list processes`)
   }
 }

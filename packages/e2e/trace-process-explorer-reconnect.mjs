@@ -1,11 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const require = createRequire(
-  new URL('../server/src/server.js', import.meta.url),
+const nodeModules = fileURLToPath(
+  new URL('../../node_modules/', import.meta.url),
 )
-const sharedProcess = dirname(require.resolve('@lvce-editor/shared-process'))
+const sharedProcess = join(nodeModules, '@lvce-editor', 'shared-process')
 const { version } = JSON.parse(
   await readFile(join(sharedProcess, 'package.json'), 'utf8'),
 )

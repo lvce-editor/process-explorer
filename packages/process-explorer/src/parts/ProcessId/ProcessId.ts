@@ -35,10 +35,26 @@ const getParentProcessId = async (pid: number): Promise<number> => {
 const getRemoteRootProcessId = async (
   childProcessId = process.ppid,
 ): Promise<number> => {
+  const traceReconnect = process.env.PROCESS_EXPLORER_RECONNECT_TRACE === '1'
+  if (traceReconnect) {
+    console.error(
+      `[process-explorer-request] ${Date.now()} ${process.pid} root-start ${childProcessId}`,
+    )
+  }
   try {
     const parentProcessId = await getParentProcessId(childProcessId)
+    if (traceReconnect) {
+      console.error(
+        `[process-explorer-request] ${Date.now()} ${process.pid} root-result ${parentProcessId || process.ppid}`,
+      )
+    }
     return parentProcessId || process.ppid
   } catch {
+    if (traceReconnect) {
+      console.error(
+        `[process-explorer-request] ${Date.now()} ${process.pid} root-fallback ${process.ppid}`,
+      )
+    }
     return process.ppid
   }
 }
