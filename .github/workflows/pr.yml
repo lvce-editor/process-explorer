@@ -106,19 +106,9 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
-      - name: Compute node modules cache key
-        id: nodeModulesCacheKey
-        run: echo "value=$(node packages/build/src/computeNodeModulesCacheKey.ts)" >> $GITHUB_OUTPUT
-        shell: bash
-      - uses: actions/cache/restore@v6
-        id: npm-cache
-        with:
-          path: '**/node_modules'
-          key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
       - name: npm ci
         run: npm ci --target="$(cat .nvmrc)"
         shell: bash
-        if: steps.npm-cache.outputs.cache-hit != 'true'
         env:
           npm_config_enable_lto: 'false'
           npm_config_enable_thin_lto: 'false'
@@ -129,7 +119,6 @@ jobs:
       - name: Install Playwright browsers
         working-directory: ./packages/e2e
         run: npx playwright install chromium firefox webkit
-        if: steps.npm-cache.outputs.cache-hit != 'true'
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
       - name: e2e
@@ -137,6 +126,8 @@ jobs:
         run: npm run e2e:headless
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
+      - name: Trace process explorer reconnect
+        run: node packages/e2e/trace-process-explorer-reconnect.mjs
       - name: e2e firefox
         working-directory: ./packages/e2e
         run: npm run e2e:firefox:headless 2>&1 | tee firefox-e2e.log
