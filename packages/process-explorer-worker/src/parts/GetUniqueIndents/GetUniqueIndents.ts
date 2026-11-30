@@ -1,8 +1,7 @@
 import type { VisibleProcess } from '../VisibleProcess/VisibleProcess.ts'
 import { unique } from '../Unique/Unique.ts'
 
-
-const compareNumber = (a: number, b: number) => {
+const compareNumber = (a: number, b: number): number => {
   return a - b
 }
 
@@ -14,8 +13,7 @@ export const getUniqueIndents = (
   visibleProcesses: readonly VisibleProcess[],
   previous: readonly number[],
 ): readonly number[] => {
-  const depths =
-    visibleProcesses.map(getDepth)
+  const depths = visibleProcesses.map(getDepth)
   const uniqueDepths = unique(depths)
   const next = uniqueDepths.toSorted(compareNumber)
   if (
