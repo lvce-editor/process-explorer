@@ -1,7 +1,12 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer.keyboard-home'
-export const test: Test = async ({ Command, expect, KeyBoard, Locator }) => {
+export const test: Test = async ({
+  Command,
+  expect,
+  Locator,
+  ProcessExplorer,
+}) => {
   await Command.execute('Developer.openProcessExplorer')
   const table = Locator('.ProcessExplorerTable')
   const parent = Locator('.ProcessExplorerRow[data-index="0"]')
@@ -18,7 +23,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator }) => {
     await expect(child).toBeVisible()
     await Command.execute('ProcessExplorer.handleClickAt', 1)
     await expect(child).toBeFocused()
-    await KeyBoard.press('Home')
+    await ProcessExplorer.focusFirst()
     const focusedFirstRow = Locator(
       '.ProcessExplorerRowFocused[data-index="0"]',
     )

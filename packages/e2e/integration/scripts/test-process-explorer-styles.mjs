@@ -83,8 +83,9 @@ try {
     await scenario.test({
       Command,
       expect,
-      KeyBoard: { press: (key) => page.keyboard.press(key) },
       Locator: (selector) => page.locator(selector),
+      tabForward: () => page.locator(':focus').press('Tab'),
+      tabBackward: () => page.locator(':focus').press('Shift+Tab'),
     })
     console.log(`PASS ${scenario.name} (Electron)`)
   }
@@ -100,7 +101,7 @@ try {
   await expect(retry).toBeVisible()
   await retry.focus()
   await expect(retry).toBeFocused()
-  await page.keyboard.press('Space')
+  await retry.press('Space')
   await expect(page.locator('.ProcessExplorerError')).toBeHidden()
   await expect(page.locator('.ProcessExplorerTable')).toBeVisible()
   await Command.execute('ProcessExplorer.setUpdateInterval', 1000)

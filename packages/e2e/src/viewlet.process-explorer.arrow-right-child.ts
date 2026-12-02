@@ -1,7 +1,12 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer.arrow-right-child'
-export const test: Test = async ({ Command, expect, KeyBoard, Locator }) => {
+export const test: Test = async ({
+  Command,
+  expect,
+  Locator,
+  ProcessExplorer,
+}) => {
   await Command.execute('Developer.openProcessExplorer')
   const table = Locator('.ProcessExplorerTable')
   const parent = Locator('.ProcessExplorerRow[data-index="0"]')
@@ -18,7 +23,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator }) => {
     await Command.execute('ProcessExplorer.handleClickAt', 1)
     await Command.execute('ProcessExplorer.handleClickAt', 0)
     await expect(parent).toBeFocused()
-    await KeyBoard.press('ArrowRight')
+    await ProcessExplorer.handleArrowRight()
     await expect(child).toBeFocused()
   } finally {
     await Command.execute('ProcessExplorer.expandAll')

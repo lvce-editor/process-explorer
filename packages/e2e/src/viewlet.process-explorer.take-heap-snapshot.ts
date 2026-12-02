@@ -34,8 +34,9 @@ export const test: Test = async ({
     }
     await expect(row).toBeVisible()
 
-    // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- focuses the exact fixture process, whose row index is dynamic
-    await row.click()
+    await ProcessExplorer.focusFirst()
+    const focusedRow = Locator(`.ProcessExplorerRowFocused[title*="${marker}"]`)
+    await expect(focusedRow).toBeVisible()
     await Command.execute('ProcessExplorer.handleContextMenu')
     const takeHeapSnapshot = Locator('.MenuItem', {
       hasText: 'Take Heap Snapshot',

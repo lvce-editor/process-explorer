@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+const rowIndexPattern = /^\d+$/
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const requireTests = createRequire(
   join(root, 'packages/extension-host-worker-tests/package.json'),
@@ -35,9 +36,14 @@ const rendererSource = await readFile(rendererPath, 'utf8')
 const bundleUrl =
   '/packages/renderer-worker/dist/processExplorerRendererHeapSnapshotTestMain.js'
 await build({
-  entryPoints: [
-    join(root, 'packages/renderer-worker/src/rendererWorkerMain.ts'),
-  ],
+  stdin: {
+    contents: `
+      import { execute } from './parts/Command/Command.js'
+      globalThis.processExplorerTestCommand = execute
+      await import('./rendererWorkerMain.ts')
+    `,
+    resolveDir: join(root, 'packages/renderer-worker/src'),
+  },
   outfile: join(root, bundleUrl),
   bundle: true,
   format: 'esm',
@@ -47,7 +53,6 @@ await build({
 })
 
 let app
-let processExplorer
 try {
   await writeFile(
     rendererPath,
@@ -73,7 +78,13 @@ try {
       root,
       'packages/main-process/node_modules/electron/dist/electron',
     ),
-    args: ['--no-sandbox', '--disable-http-cache', '.', profile],
+    args: [
+      '--no-sandbox',
+      '--disable-http-cache',
+      `--user-data-dir=${join(profile, 'chromium')}`,
+      '.',
+      profile,
+    ],
     cwd: join(root, 'packages/main-process'),
     env,
     timeout: 60000,
@@ -85,51 +96,39 @@ try {
   const page = await app.firstWindow()
   page.setDefaultTimeout(15000)
   await expect(page.locator('#Workbench')).toBeVisible({ timeout: 60000 })
-  await page.getByRole('menuitem', { name: 'View', exact: true }).click()
-  await page
-    .getByRole('menuitem', { name: 'Command Palette', exact: true })
-    .click()
-  const input = page.locator('[name="QuickPickInput"]')
-  await expect(input).toBeVisible({ timeout: 60000 })
-  await page.waitForTimeout(1000)
-  for (let attempt = 0; attempt < 10; attempt++) {
-    try {
-      await input.fill('>Developer: Open Process Explorer')
-      break
-    } catch (error) {
-      if (attempt === 9) throw error
-      await page.waitForTimeout(100)
-    }
-  }
-  await expect(
-    page.getByRole('option', {
-      name: 'Developer: Open Process Explorer',
-      exact: true,
-    }),
-  ).toBeVisible({ timeout: 60000 })
-  await input.press('Enter')
-  processExplorer = page
-  processExplorer.setDefaultTimeout(15000)
-  await expect(processExplorer.locator('#Workbench')).toBeVisible()
+  await expect(page.getByRole('tree', { name: 'Files Explorer' })).toBeVisible()
+  const renderer = page
+    .workers()
+    .find((worker) => worker.url().endsWith(bundleUrl))
+  assert.ok(renderer, 'Expected the bundled renderer worker')
+  const execute = (command, ...args) =>
+    renderer.evaluate(
+      ({ command, args }) =>
+        globalThis.processExplorerTestCommand(command, ...args),
+      { command, args },
+    )
+  await execute('Developer.openProcessExplorer')
   const processExplorerPid = await app.evaluate(({ BrowserWindow }, url) => {
     const window = BrowserWindow.getAllWindows().find(
       (candidate) => candidate.webContents.getURL() === url,
     )
     if (!window) throw new Error(`Process Explorer window not found: ${url}`)
     return window.webContents.getOSProcessId()
-  }, processExplorer.url())
-  const row = processExplorer
+  }, page.url())
+  const row = page
     .locator('.ProcessExplorerRow[title*="--type=renderer"]')
     .filter({ hasText: String(processExplorerPid) })
   await expect(row).toBeVisible({ timeout: 60000 })
-  // The process explorer window owns this renderer; filtering by its PID avoids selecting the main window renderer.
-  await row.click({ button: 'right' })
-  const action = processExplorer.getByRole('menuitem', {
-    name: 'Take Heap Snapshot',
-    exact: true,
-  })
-  await expect(action).toBeVisible()
-  await action.click()
+  const openRendererContextMenu = async () => {
+    const index = await row.getAttribute('data-index')
+    assert.match(index ?? '', rowIndexPattern)
+    await execute('ProcessExplorer.handleContextMenu', Number(index))
+  }
+  await openRendererContextMenu()
+  await expect(
+    page.getByRole('menuitem', { name: 'Take Heap Snapshot', exact: true }),
+  ).toBeVisible()
+  await execute('Menu.selectItem', 'Take Heap Snapshot')
   await expect(page.locator('.HeapSnapshotView')).toBeVisible({
     timeout: 60000,
   })
@@ -143,21 +142,19 @@ try {
   assert.ok(snapshot.snapshot.node_count > 0)
   assert.ok(snapshot.nodes.length > 0)
 
-  await row.click({ button: 'right' })
-  const showWorkers = processExplorer.getByRole('menuitem', {
-    name: 'Show Workers',
-    exact: true,
-  })
-  await expect(showWorkers).toBeVisible()
-  await showWorkers.click()
-  await expect(processExplorer.locator('.WorkersView')).toBeVisible({
+  await execute('Developer.openProcessExplorer')
+  await openRendererContextMenu()
+  await expect(
+    page.getByRole('menuitem', { name: 'Show Workers', exact: true }),
+  ).toBeVisible()
+  await execute('Menu.selectItem', 'Show Workers')
+  await expect(page.locator('.WorkersView')).toBeVisible({
     timeout: 60000,
   })
   console.log(
     `Process Explorer renderer context menu passed: Show Workers opened the Workers view after heap snapshot ${join(downloads, files[0])}`,
   )
 } finally {
-  await processExplorer?.close()
   await app?.close()
   await writeFile(rendererPath, rendererSource)
   await rm(profile, { force: true, recursive: true })

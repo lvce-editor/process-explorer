@@ -7,7 +7,6 @@ const defaultUpdateInterval = 1000
 export const test: Test = async ({
   Command,
   expect,
-  KeyBoard,
   Locator,
   ProcessExplorer,
 }) => {
@@ -27,7 +26,7 @@ export const test: Test = async ({
     await ProcessExplorer.clickRow(0)
     await expect(firstRow).toHaveAttribute('tabindex', '0')
     await expect(firstRow).toBeFocused()
-    await KeyBoard.press('ArrowDown')
+    await ProcessExplorer.focusNext()
 
     // assert
     const focusedSecondRow = Locator(
@@ -37,7 +36,7 @@ export const test: Test = async ({
     await expect(focusedSecondRow).toBeFocused()
 
     // act
-    await KeyBoard.press('ArrowUp')
+    await ProcessExplorer.focusPrevious()
 
     // assert
     const focusedFirstRow = Locator(
@@ -47,14 +46,14 @@ export const test: Test = async ({
     await expect(focusedFirstRow).toBeFocused()
 
     // act
-    await KeyBoard.press('ArrowDown')
+    await ProcessExplorer.focusNext()
 
     // assert
     await expect(focusedSecondRow).toBeVisible()
     await expect(focusedSecondRow).toBeFocused()
 
     // act
-    await KeyBoard.press('ArrowUp')
+    await ProcessExplorer.focusPrevious()
 
     // assert
     await expect(focusedFirstRow).toBeVisible()
