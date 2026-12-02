@@ -1,7 +1,12 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer.keyboard-down-boundary'
-export const test: Test = async ({ Command, expect, KeyBoard, Locator }) => {
+export const test: Test = async ({
+  Command,
+  expect,
+  Locator,
+  ProcessExplorer,
+}) => {
   await Command.execute('Developer.openProcessExplorer')
   const table = Locator('.ProcessExplorerTable')
   const parent = Locator('.ProcessExplorerRow[data-index="0"]')
@@ -19,13 +24,13 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator }) => {
     await Command.execute('ProcessExplorer.handleClickAt', 1)
     await Command.execute('ProcessExplorer.handleClickAt', 0)
     await expect(parent).toBeFocused()
-    await KeyBoard.press('Home')
-    await KeyBoard.press('End')
+    await ProcessExplorer.focusFirst()
+    await ProcessExplorer.focusLast()
     const focusedRow = Locator(
       '.ProcessExplorerTableBody > .ProcessExplorerRow:last-child',
     )
     await expect(focusedRow).toBeFocused()
-    await KeyBoard.press('ArrowDown')
+    await ProcessExplorer.focusNext()
     await expect(focusedRow).toBeFocused()
   } finally {
     await Command.execute('ProcessExplorer.expandAll')

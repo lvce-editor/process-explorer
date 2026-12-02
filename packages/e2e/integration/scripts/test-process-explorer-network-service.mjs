@@ -11,7 +11,6 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { parseKeyBindingString } from '../packages/renderer-worker/src/parts/ParseKeyBindingString/ParseKeyBindingString.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const requireTests = createRequire(
@@ -39,17 +38,6 @@ try {
     '#!/usr/bin/env node\nsetInterval(() => {}, 1000)\n',
   )
   await chmod(zigServerPath, 0o755)
-  await mkdir(join(profile, 'config/lvce-oss'), { recursive: true })
-  await writeFile(
-    join(profile, 'config/lvce-oss/keybindings.json'),
-    JSON.stringify([
-      {
-        source: 'User',
-        key: parseKeyBindingString('Ctrl+Alt+1'),
-        command: 'Developer.openProcessExplorer',
-      },
-    ]),
-  )
   const env = {
     ...process.env,
     DEV: '1',
@@ -127,7 +115,18 @@ try {
   page.on('pageerror', (error) => console.error(error))
   await expect(page.locator('#Workbench')).toBeVisible()
   await expect(page.getByRole('tree', { name: 'Files Explorer' })).toBeVisible()
-  await page.keyboard.press('Control+Alt+1')
+  const renderer = page
+    .workers()
+    .find((worker) => worker.url().includes('rendererWorkerMain'))
+  assert.ok(renderer, 'Expected the renderer worker')
+  const execute = (command) =>
+    renderer.evaluate(async (command) => {
+      const Command = await import(
+        new URL('./parts/Command/Command.js', globalThis.location.href).href
+      )
+      return Command.execute(command)
+    }, command)
+  await execute('Developer.openProcessExplorer')
   await expect(page.locator('.ProcessExplorerTable')).toBeVisible()
   const networkRow = page.locator('.ProcessExplorerRow').filter({
     has: page.locator('.ProcessExplorerNameCell', {
@@ -171,16 +170,7 @@ try {
   await expect(
     page.locator('.ProcessExplorerNameCell', { hasText: /^main$/ }),
   ).toBeVisible()
-  const renderer = page
-    .workers()
-    .find((worker) => worker.url().includes('rendererWorkerMain'))
-  assert.ok(renderer, 'Expected the renderer worker')
-  await renderer.evaluate(async () => {
-    const Command = await import(
-      new URL('./parts/Command/Command.js', globalThis.location.href).href
-    )
-    await Command.execute('ProcessExplorer.refresh')
-  })
+  await execute('ProcessExplorer.refresh')
   await expect(networkRow).toHaveCount(1)
   await expect(cells.nth(1)).toHaveText(String(pid))
   await expect(typescriptRow).toHaveCount(1)

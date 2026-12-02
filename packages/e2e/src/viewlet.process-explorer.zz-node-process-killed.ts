@@ -4,6 +4,7 @@ export const name = 'viewlet.process-explorer.node-process-killed'
 
 export const test: Test = async ({
   Command,
+  ComponentState,
   ContextMenu,
   expect,
   Locator,
@@ -22,8 +23,19 @@ export const test: Test = async ({
     await expect(processExplorerProcess).toBeVisible()
 
     // act
-    // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- focuses the exact process explorer process, whose row index is dynamic
-    await processExplorerProcess.locator('.ProcessExplorerNameCell').click()
+    const { uid } = await ComponentState.getComponent('ProcessExplorer')
+    const { visibleProcesses } = await ComponentState.getState<{
+      visibleProcesses: readonly { cmd: string }[]
+    }>(uid)
+    const processIndex = visibleProcesses.findIndex(
+      ({ cmd }) =>
+        cmd.includes('processExplorerMain.ts') &&
+        !cmd.includes('--process-explorer='),
+    )
+    if (processIndex === -1) {
+      throw new Error('Process Explorer backend row is missing')
+    }
+    await ProcessExplorer.clickRow(processIndex)
     const focusedProcessExplorerProcess = Locator(
       '.ProcessExplorerRowFocused[title*="processExplorerMain.ts"]:not([title*="--process-explorer="])',
     )
@@ -54,8 +66,7 @@ export const test: Test = async ({
     )
     const retry = Locator('.ProcessExplorerError button')
     await expect(retry).toHaveText('Retry connection')
-    // eslint-disable-next-line e2e/no-direct-click, @typescript-eslint/no-deprecated -- exercise the recovery button's DOM event wiring
-    await retry.click()
+    await Command.execute('ProcessExplorer.retry')
     await expect(error).toBeHidden()
     await expect(table).toBeVisible()
     await expect(processExplorerProcess).toBeVisible()

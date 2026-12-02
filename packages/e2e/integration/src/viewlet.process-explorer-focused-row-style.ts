@@ -1,8 +1,19 @@
-import type { Test } from '@lvce-editor/test-with-playwright'
+import type { TestApi } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer-focused-row-style'
 
-export const test: Test = async ({ Command, expect, KeyBoard, Locator }) => {
+type StyleTestApi = Pick<TestApi, 'Command' | 'expect' | 'Locator'> & {
+  tabBackward: () => Promise<void>
+  tabForward: () => Promise<void>
+}
+
+export const test = async ({
+  Command,
+  expect,
+  Locator,
+  tabBackward,
+  tabForward,
+}: StyleTestApi): Promise<void> => {
   await Command.execute('Developer.openProcessExplorer')
   await Command.execute('ProcessExplorer.setUpdateInterval', -1)
   const table = Locator('.ProcessExplorerTable')
@@ -24,7 +35,7 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator }) => {
     await expect(firstRow).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(firstRow).toHaveAttribute('role', 'row')
 
-    await KeyBoard.press('ArrowDown')
+    await Command.execute('ProcessExplorer.focusNext')
     await expect(secondRow).toBeFocused()
     await expect(secondRow).toHaveCSS('outline-style', 'none')
     await expect(secondRow).toHaveAttribute('tabindex', '0')
@@ -33,13 +44,13 @@ export const test: Test = async ({ Command, expect, KeyBoard, Locator }) => {
       'ProcessExplorerRow ProcessExplorerRowFocused',
     )
 
-    await KeyBoard.press('ArrowUp')
+    await Command.execute('ProcessExplorer.focusPrevious')
     await expect(firstRow).toBeFocused()
     await expect(firstRow).toHaveCSS('outline-style', 'none')
 
-    await KeyBoard.press('Tab')
+    await tabForward()
     await expect(firstRow).not.toBeFocused()
-    await KeyBoard.press('Shift+Tab')
+    await tabBackward()
     await expect(firstRow).toBeFocused()
     await expect(firstRow).toHaveCSS('outline-style', 'none')
   } finally {
