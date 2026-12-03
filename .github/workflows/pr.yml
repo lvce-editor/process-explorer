@@ -7,12 +7,12 @@ on:
 
 jobs:
   pr:
-    # Keep the macOS check name required by main branch protection.
-    name: pr (${{ matrix.os == 'macos-26' && 'macos-14' || matrix.os }})
+    # Keep the check names required by main branch protection.
+    name: pr (${{ matrix.os == 'macos-26' && 'macos-14' || matrix.os == 'ubuntu-26.04' && 'ubuntu-22.04' || matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-26, windows-2022]
+        os: [ubuntu-26.04, macos-26, windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -42,9 +42,6 @@ jobs:
         run: npm run build:static
       - run: npm test
       - run: npm run type-check
-      - name: Use Ubuntu archive for browser dependencies
-        if: runner.os == 'Linux'
-        run: sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list
       - name: install playwright system dependencies
         working-directory: ./packages/e2e
         if: runner.os == 'Linux'
