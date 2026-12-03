@@ -4,26 +4,28 @@ beforeEach(() => {
   jest.clearAllMocks()
 })
 
-jest.unstable_mockModule('node:child_process', () => ({
-  spawn: jest.fn(() => {
-    throw new Error('not implemented')
-  }),
-}))
+const spawn = jest.fn<
+  (...args: readonly unknown[]) => {
+    pid: number | undefined
+    unref: () => void
+  }
+>(() => {
+  throw new Error('not implemented')
+})
+jest.unstable_mockModule('node:child_process', () => ({ spawn }))
 
-const childProcess = await import('node:child_process')
 const E2eFixtureProcess =
   await import('../src/parts/E2eFixtureProcess/E2eFixtureProcess.ts')
 
 test('createE2eFixtureProcess', () => {
   const unref = jest.fn()
-  // @ts-ignore
-  childProcess.spawn.mockImplementation(() => ({
+  spawn.mockImplementation(() => ({
     pid: 123,
     unref,
   }))
 
   expect(E2eFixtureProcess.createE2eFixtureProcess('test-marker')).toBe(123)
-  expect(childProcess.spawn).toHaveBeenCalledWith(
+  expect(spawn).toHaveBeenCalledWith(
     process.execPath,
     ['--inspect=9000', '-e', expect.any(String), 'test-marker'],
     expect.objectContaining({
@@ -40,8 +42,7 @@ test('createE2eFixtureProcess', () => {
 test('disposeE2eFixtureProcess - marker', () => {
   const unref = jest.fn()
   const kill = jest.spyOn(process, 'kill').mockImplementation(() => true)
-  // @ts-ignore
-  childProcess.spawn.mockImplementation(() => ({
+  spawn.mockImplementation(() => ({
     pid: 123,
     unref,
   }))
@@ -57,8 +58,7 @@ test('disposeE2eFixtureProcess - marker', () => {
 
 test('createE2eFixtureProcess - missing pid', () => {
   const unref = jest.fn()
-  // @ts-ignore
-  childProcess.spawn.mockImplementation(() => ({
+  spawn.mockImplementation(() => ({
     pid: undefined,
     unref,
   }))
@@ -101,8 +101,7 @@ test('disposeE2eFixtureProcess - removes the marker when killing fails', () => {
   const kill = jest.spyOn(process, 'kill').mockImplementation(() => {
     throw new Error('process already exited')
   })
-  // @ts-ignore
-  childProcess.spawn.mockImplementation(() => ({
+  spawn.mockImplementation(() => ({
     pid: 123,
     unref,
   }))

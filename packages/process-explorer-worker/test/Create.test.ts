@@ -43,14 +43,30 @@ test('create - defaults and include frontend memory usage', () => {
 
 test('create - update interval', () => {
   ProcessExplorerStates.clear()
-  const state = create(10, '', 1, 2, 300, 400, { updateInterval: -1 }, 5)
-  const { updateInterval } = state
+  const { updateInterval } = create(
+    10,
+    '',
+    1,
+    2,
+    300,
+    400,
+    { updateInterval: -1 },
+    5,
+  )
   expect(updateInterval).toBe(-1)
 })
 
 test('create - missing args', () => {
   ProcessExplorerStates.clear()
-  const state = create(9, '', 1, 2, 300, 400, undefined, 5)
-  const { includeFrontendMemoryUsage } = state
+  const { includeFrontendMemoryUsage } = create(
+    9,
+    '',
+    1,
+    2,
+    300,
+    400,
+    undefined,
+    5,
+  )
   expect(includeFrontendMemoryUsage).toBe(false)
 })

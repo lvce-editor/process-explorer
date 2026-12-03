@@ -10,7 +10,7 @@ export const handleMessagePort = async (
   const executeViewletCommand = async (
     uid: number,
     command: string,
-    ...args: readonly any[]
+    ...args: readonly unknown[]
   ): Promise<void> => {
     const fn = viewletCommandMap[`ProcessExplorer.${command}`]
     if (typeof fn !== 'function') {

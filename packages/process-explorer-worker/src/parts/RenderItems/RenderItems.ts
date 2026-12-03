@@ -11,6 +11,7 @@ import * as AriaRoles from '../AriaRoles/AriaRoles.ts'
 import * as ClassNames from '../ClassNames/ClassNames.ts'
 import * as DomEventListenerFunctions from '../DomEventListenerFunctions/DomEventListenerFunctions.ts'
 import * as FormatMemory from '../FormatMemory/FormatMemory.ts'
+import * as ProcessExplorerStrings from '../ProcessExplorerStrings/ProcessExplorerStrings.ts'
 import * as ProcessFlag from '../ProcessFlag/ProcessFlag.ts'
 import * as TabIndex from '../TabIndex/TabIndex.ts'
 
@@ -250,7 +251,7 @@ const getErrorDom = (
     ...codeFrameDom,
     ...stackDom,
     retryButtonNode,
-    text('Retry connection'),
+    text(ProcessExplorerStrings.RetryConnection),
   ]
 }
 
@@ -261,7 +262,7 @@ const getTableDom = (
   return [
     processExplorer,
     {
-      ariaLabel: 'Process Explorer',
+      ariaLabel: ProcessExplorerStrings.ProcessExplorer,
       ariaRowCount: visibleProcesses.length + 1,
       childCount: 2,
       className: ClassNames.Table,
@@ -299,6 +300,6 @@ export const getDom = (
 export const renderItems = (
   oldState: ProcessExplorerState,
   newState: ProcessExplorerState,
-): readonly any[] => {
+): readonly [string, number, readonly VirtualDomNode[]] => {
   return [ViewletCommand.SetDom2, newState.uid, getDom(newState)]
 }

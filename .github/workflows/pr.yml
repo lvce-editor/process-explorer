@@ -8,11 +8,11 @@ on:
 jobs:
   pr:
     # Keep the check names required by main branch protection.
-    name: pr (${{ matrix.os == 'macos-26' && 'macos-14' || matrix.os == 'ubuntu-26.04' && 'ubuntu-22.04' || matrix.os }})
+    name: pr (${{ matrix.os == 'ubuntu-26.04' && 'ubuntu-22.04' || matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, macos-26, windows-2022]
+        os: [ubuntu-26.04, macos-15, windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -28,7 +28,7 @@ jobs:
         id: npm-cache
         with:
           path: '**/node_modules'
-          key: ${{ matrix.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
+          key: ${{ matrix.os }}-${{ runner.arch }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
       - name: npm ci
         run: npm ci --target="$(cat .nvmrc)"
         shell: bash

@@ -38,7 +38,7 @@ const getSocketInodes = async (pid: number): Promise<ReadonlySet<string>> => {
     if (link.status !== 'fulfilled') {
       continue
     }
-    const match = link.value.match(socketRegex)
+    const match = socketRegex.exec(link.value)
     if (match) {
       inodes.add(match[1])
     }

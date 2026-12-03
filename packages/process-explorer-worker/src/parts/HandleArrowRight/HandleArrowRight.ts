@@ -16,8 +16,8 @@ export const handleArrowRight = (
   }
   const nextProcess = visibleProcesses[focusedIndex + 1]
   if (
-    process.flags === ProcessFlag.Expanded &&
     nextProcess &&
+    process.flags === ProcessFlag.Expanded &&
     nextProcess.depth > process.depth
   ) {
     return FocusIndex.focusIndex(state, focusedIndex + 1)

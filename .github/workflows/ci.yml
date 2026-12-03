@@ -34,7 +34,7 @@ jobs:
         id: npm-cache
         with:
           path: '**/node_modules'
-          key: ${{ matrix.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
+          key: ${{ matrix.os }}-${{ runner.arch }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
       - name: npm ci
         run: npm ci --target="$(cat .nvmrc)"
         shell: bash

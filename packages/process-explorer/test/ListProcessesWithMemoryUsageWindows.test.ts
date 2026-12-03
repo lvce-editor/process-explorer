@@ -1,3 +1,4 @@
+import type { IProcessCpuInfo } from '@vscode/windows-process-tree'
 import { beforeEach, expect, jest, test } from '@jest/globals'
 import { VError } from '../src/parts/VError/VError.ts'
 
@@ -13,12 +14,27 @@ jest.unstable_mockModule('../src/parts/CreatePidMap/CreatePidMap.ts', () => ({
   createPidMap,
 }))
 
+const getProcessList =
+  jest.fn<
+    (
+      pid: number,
+      callback: (list: IProcessCpuInfo[] | undefined) => void,
+    ) => void
+  >()
+const getProcessCpuUsage =
+  jest.fn<
+    (
+      list: IProcessCpuInfo[],
+      callback: (list: IProcessCpuInfo[]) => void,
+    ) => void
+  >()
+
 jest.unstable_mockModule(
   '@vscode/windows-process-tree',
   () => {
     return {
-      getProcessCpuUsage: jest.fn(),
-      getProcessList: jest.fn(),
+      getProcessCpuUsage,
+      getProcessList,
       ProcessDataFlag: {
         CommandLine: 1,
         Memory: 2,
@@ -28,7 +44,6 @@ jest.unstable_mockModule(
   { virtual: true },
 )
 
-const WindowsProcessTree = await import('@vscode/windows-process-tree')
 const ListProcessesWithMemoryUsage =
   await import('../src/parts/ListProcessesWithMemoryUsageWindows/ListProcessesWithMemoryUsageWindows.js')
 const ListProcessesWithMemoryUsageEntryPoint =
@@ -39,8 +54,7 @@ test('entry point delegates with explicit and default options on Windows', async
     return
   }
 
-  // @ts-ignore
-  WindowsProcessTree.getProcessList.mockImplementation((rootPid, callback) => {
+  getProcessList.mockImplementation((rootPid, callback) => {
     callback([
       {
         commandLine: 'node',
@@ -52,8 +66,7 @@ test('entry point delegates with explicit and default options on Windows', async
       },
     ])
   })
-  // @ts-ignore
-  WindowsProcessTree.getProcessCpuUsage.mockImplementation((list, callback) => {
+  getProcessCpuUsage.mockImplementation((list, callback) => {
     callback(list)
   })
 
@@ -73,8 +86,7 @@ test('entry point delegates with explicit and default options on Windows', async
 })
 
 test('listProcessesWithMemoryUsage', async () => {
-  // @ts-ignore
-  WindowsProcessTree.getProcessList.mockImplementation((rootPid, callback) => {
+  getProcessList.mockImplementation((rootPid, callback) => {
     callback([
       {
         commandLine:
@@ -132,8 +144,7 @@ test('listProcessesWithMemoryUsage', async () => {
       },
     ])
   })
-  // @ts-ignore
-  WindowsProcessTree.getProcessCpuUsage.mockImplementation((list, callback) => {
+  getProcessCpuUsage.mockImplementation((list, callback) => {
     callback([
       {
         commandLine:
@@ -192,7 +203,9 @@ test('listProcessesWithMemoryUsage', async () => {
     ])
   })
   expect(
-    await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(25_666),
+    await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      rootPid: 25_666,
+    }),
   ).toEqual([
     {
       cmd: 'C:\\Users\\test-user\\Documents\\app\\packages\\main-process\\node_modules\\electron\\dist\\electron.exe .',
@@ -252,17 +265,18 @@ test('listProcessesWithMemoryUsage - without electron data', async () => {
       ppid: 9176,
     },
   ]
-  // @ts-ignore
-  WindowsProcessTree.getProcessList.mockImplementation((rootPid, callback) => {
+  getProcessList.mockImplementation((rootPid, callback) => {
     callback(processList)
   })
-  // @ts-ignore
-  WindowsProcessTree.getProcessCpuUsage.mockImplementation((list, callback) => {
+  getProcessCpuUsage.mockImplementation((list, callback) => {
     callback(list)
   })
 
   await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(25_666, false),
+    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      includeElectronData: false,
+      rootPid: 25_666,
+    }),
   ).resolves.toEqual([
     {
       cmd: '"C:\\Users\\test-user\\Documents\\app\\packages\\main-process\\node_modules\\electron\\dist\\electron.exe" --type=gpu-process /prefetch:2',
@@ -286,18 +300,20 @@ test('listProcessesWithMemoryUsage - with provided electron pid map', async () =
       ppid: 9176,
     },
   ]
-  // @ts-ignore
-  WindowsProcessTree.getProcessList.mockImplementation((rootPid, callback) => {
+  getProcessList.mockImplementation((rootPid, callback) => {
     callback(processList)
   })
-  // @ts-ignore
-  WindowsProcessTree.getProcessCpuUsage.mockImplementation((list, callback) => {
+  getProcessCpuUsage.mockImplementation((list, callback) => {
     callback(list)
   })
 
   await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(25_666, false, {
-      7004: 'shared-process',
+    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      electronPidMap: {
+        7004: 'shared-process',
+      },
+      includeElectronData: false,
+      rootPid: 25_666,
     }),
   ).resolves.toEqual([
     {
@@ -312,13 +328,13 @@ test('listProcessesWithMemoryUsage - with provided electron pid map', async () =
 })
 
 test('listProcessesWithMemoryUsage - error - rootPid not found', async () => {
-  // @ts-ignore
-  WindowsProcessTree.getProcessList.mockImplementation((rootPid, callback) => {
+  getProcessList.mockImplementation((rootPid, callback) => {
     callback(undefined)
   })
   await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(25_666),
-    // @ts-ignore
+    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      rootPid: 25_666,
+    }),
   ).rejects.toThrow(
     new VError('Failed to list processes: Root process 25666 not found'),
   )

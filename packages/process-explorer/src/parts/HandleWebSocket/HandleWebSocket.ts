@@ -7,7 +7,7 @@ import * as RpcRegistry from '../RpcRegistry/RpcRegistry.ts'
 
 interface CreateWebSocketRpc {
   (options: {
-    readonly commandMap: Readonly<Record<string, any>>
+    readonly commandMap: Readonly<Record<string, unknown>>
     readonly handle: unknown
     readonly request: unknown
     readonly requiresSocket: typeof RequiresSocket.requiresSocket

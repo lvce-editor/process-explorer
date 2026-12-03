@@ -27,27 +27,6 @@ test('getName - detect renderer', () => {
   )
 })
 
-test('getName - unknown renderer', () => {
-  const pid = 200_152
-  const cmd =
-    '/packages/main-process/node_modules/electron/dist/electron --type=renderer --enable-crashpad --enable-crash-reporter=d476773f-ae60-4c60-85c5-d4f2eb675cee,no_channel --user-data-dir=/test.config/main-process --standard-schemes=lvce-oss --enable-sandbox --secure-schemes=lvce-oss --bypasscsp-schemes --cors-schemes --fetch-schemes=lvce-oss --service-worker-schemes --streaming-schemes=lvce-oss --app-path=/packages/main-process --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=7 --launch-time-ticks=6086771284 --shared-files=v8_context_snapshot_data:100 --field-trial-handle=0,i,17047493330214191737,6951987383812573163,131072 --disable-features=SpareRendererForSitePerProcess'
-  const rootPid = 1
-  const pidMap = {}
-  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe(
-    'renderer',
-  )
-})
-
-test('getName - detect pty host', () => {
-  const pid = 123
-  const cmd = 'node dist/ptyHostMain.js'
-  const rootPid = 1
-  const pidMap = {}
-  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe(
-    'pty-host',
-  )
-})
-
 test.each([
   'C:\\nvm4w\\nodejs\\node.exe C:\\Users\\simon\\Documents\\levivilet\\wsl\\.tmp\\dist\\dist\\node\\wslNodeMain.js --ipc-type=node-forked-process',
   String.raw`node .tmp/dist/dist/node/wslNodeMain.js --ipc-type=node-forked-process`,
@@ -68,16 +47,6 @@ test('getName - preserve unrelated commands mentioning wslNodeMain.js', () => {
 test('getName - root process keeps main name for WSL node helper', () => {
   const cmd = 'node dist/wslNodeMain.js --ipc-type=node-forked-process'
   expect(GetProcessDisplayName.getName(123, cmd, 123, {})).toBe('main')
-})
-
-test('getName - detect extension host helper process', () => {
-  const pid = 123
-  const cmd = 'node dist/extensionHostHelperProcessMain.js'
-  const rootPid = 1
-  const pidMap = {}
-  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe(
-    'extension-host-helper-process',
-  )
 })
 
 test('getName - detect Zig language server', () => {
@@ -132,16 +101,6 @@ test('getName - TypeScript language server keeps configured name ahead of pid ma
     '/usr/lib/lvce/resources/app/packages/shared-process/language-servers/typescript/lib/tsc --lsp --stdio'
   expect(GetProcessDisplayName.getName(123, cmd, 1, { 123: 'utility' })).toBe(
     'typescript-language-server',
-  )
-})
-
-test('getName - detect sublime', () => {
-  const pid = 123
-  const cmd = '/opt/sublime_text/sublime_text --fwdargv0 /usr/bin/subl'
-  const rootPid = 1
-  const pidMap = {}
-  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe(
-    'sublime-text',
   )
 })
 
@@ -374,4 +333,37 @@ test.each([
   'electron --type=utility --utility-sub-type=network.mojom.NetworkServiceOther',
 ])('getName - preserve other utilities %s', (cmd) => {
   expect(GetProcessDisplayName.getName(123, cmd, 1, {})).toBe('utility')
+})
+
+test.each([
+  {
+    cmd: '/packages/main-process/node_modules/electron/dist/electron --type=renderer --enable-crashpad --enable-crash-reporter=d476773f-ae60-4c60-85c5-d4f2eb675cee,no_channel --user-data-dir=/test.config/main-process --standard-schemes=lvce-oss --enable-sandbox --secure-schemes=lvce-oss --bypasscsp-schemes --cors-schemes --fetch-schemes=lvce-oss --service-worker-schemes --streaming-schemes=lvce-oss --app-path=/packages/main-process --lang=en-US --num-raster-threads=4 --enable-main-frame-before-activation --renderer-client-id=7 --launch-time-ticks=6086771284 --shared-files=v8_context_snapshot_data:100 --field-trial-handle=0,i,17047493330214191737,6951987383812573163,131072 --disable-features=SpareRendererForSitePerProcess',
+    expected: 'renderer',
+    name: 'unknown renderer',
+    pid: 200_152,
+    rootPid: 1,
+  },
+  {
+    cmd: 'node dist/ptyHostMain.js',
+    expected: 'pty-host',
+    name: 'detect pty host',
+    pid: 123,
+    rootPid: 1,
+  },
+  {
+    cmd: 'node dist/extensionHostHelperProcessMain.js',
+    expected: 'extension-host-helper-process',
+    name: 'detect extension host helper process',
+    pid: 123,
+    rootPid: 1,
+  },
+  {
+    cmd: '/opt/sublime_text/sublime_text --fwdargv0 /usr/bin/subl',
+    expected: 'sublime-text',
+    name: 'detect sublime',
+    pid: 123,
+    rootPid: 1,
+  },
+])('getName - $name', ({ cmd, expected, pid, rootPid }) => {
+  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, {})).toBe(expected)
 })

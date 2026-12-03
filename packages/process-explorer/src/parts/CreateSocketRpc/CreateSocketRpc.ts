@@ -3,7 +3,7 @@ import * as CommandMap from '../GetCommandMap/GetCommandMap.ts'
 
 interface CreateSocketRpc {
   (options: {
-    readonly commandMap: Readonly<Record<string, any>>
+    readonly commandMap: Readonly<Record<string, unknown>>
     readonly webSocket: Readonly<WebSocket>
   }): Promise<Rpc>
 }

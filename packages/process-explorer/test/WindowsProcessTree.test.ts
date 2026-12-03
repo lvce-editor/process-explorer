@@ -4,21 +4,28 @@ beforeEach(() => {
   jest.resetAllMocks()
 })
 
+const getProcessList =
+  jest.fn<
+    (
+      pid: number,
+      callback: (list: readonly unknown[]) => void,
+      flags: number,
+    ) => void
+  >()
+
 jest.unstable_mockModule(
   '@vscode/windows-process-tree',
   () => ({
-    getProcessList: jest.fn(),
+    getProcessList,
   }),
   { virtual: true },
 )
 
 const WindowsProcessTree =
   await import('../src/parts/WindowsProcessTree/WindowsProcessTree.ts')
-const WindowsProcessTreeModule = await import('@vscode/windows-process-tree')
 
 test('getProcessList', async () => {
-  // @ts-ignore
-  WindowsProcessTreeModule.getProcessList.mockImplementation(
+  getProcessList.mockImplementation(
     (
       pid: number,
       callback: (processList: readonly unknown[]) => void,

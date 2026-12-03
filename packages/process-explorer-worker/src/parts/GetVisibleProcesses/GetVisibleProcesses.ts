@@ -43,10 +43,7 @@ const getChildren = (
   const children = processes.filter(
     (otherProcess) => getParentTreeId(otherProcess) === getTreeId(process),
   )
-  if (children.length === 0) {
-    return []
-  }
-  if (collapsedPids.includes(getTreeId(process))) {
+  if (children.length === 0 || collapsedPids.includes(getTreeId(process))) {
     return []
   }
   return children.flatMap((child) =>

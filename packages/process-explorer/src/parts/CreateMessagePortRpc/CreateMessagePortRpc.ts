@@ -4,7 +4,7 @@ import * as RequiresSocket from '../RequiresSocket/RequiresSocket.ts'
 
 interface CreateMessagePortRpc {
   (options: {
-    readonly commandMap: Readonly<Record<string, any>>
+    readonly commandMap: Readonly<Record<string, unknown>>
     readonly messagePort: unknown
     readonly requiresSocket: typeof RequiresSocket.requiresSocket
   }): Promise<Rpc>

@@ -86,16 +86,15 @@ export const initializeProcessExplorer = async (
     await initializeRemoteProcessExplorer()
     return
   }
-  if (platform === PlatformType.Remote) {
-    const connectionId = ++state.connectionId
-    const rpc = await LaunchProcessExplorerNode.launchProcessExplorerNode(
-      () => {
-        void handleClose(connectionId)
-      },
-    )
-    ProcessExplorerModule.set(rpc)
-    state.initializedPlatform = platform
+  if (platform !== PlatformType.Remote) {
+    return
   }
+  const connectionId = ++state.connectionId
+  const rpc = await LaunchProcessExplorerNode.launchProcessExplorerNode(() => {
+    void handleClose(connectionId)
+  })
+  ProcessExplorerModule.set(rpc)
+  state.initializedPlatform = platform
 }
 
 // Killing the process marks the view closed before the transport's close event arrives.

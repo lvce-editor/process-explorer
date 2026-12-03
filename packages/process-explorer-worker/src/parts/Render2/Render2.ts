@@ -1,3 +1,4 @@
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import * as ApplyRender from '../ApplyRender/ApplyRender.ts'
 import * as ProcessExplorerStates from '../ProcessExplorerStates/ProcessExplorerStates.ts'
 import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
@@ -5,7 +6,7 @@ import * as RendererProcess from '../RendererProcess/RendererProcess.ts'
 export const render2 = (
   uid: number,
   diffResult: readonly number[],
-): readonly any[] | Promise<readonly any[]> => {
+): readonly RenderCommand[] | Promise<readonly RenderCommand[]> => {
   const { oldState, scheduledState } = ProcessExplorerStates.get(uid)
   ProcessExplorerStates.set(uid, scheduledState, scheduledState)
   const commands = ApplyRender.applyRender(oldState, scheduledState, diffResult)
@@ -15,15 +16,15 @@ export const render2 = (
 
 const renderDirect = async (
   uid: number,
-  commands: readonly any[],
-): Promise<readonly any[]> => {
+  commands: readonly RenderCommand[],
+): Promise<readonly RenderCommand[]> => {
   const rendererWorkerCommands = commands.filter(
     (command) => command[0] === 'Viewlet.setFocusContext',
   )
   const rendererProcessCommands = commands.filter(
     (command) => command[0] !== 'Viewlet.setFocusContext',
   )
-  const transactionId = await RendererProcess.invoke(
+  const transactionId = await RendererProcess.invoke<number>(
     'Viewlet.queueCommands',
     uid,
     rendererProcessCommands,

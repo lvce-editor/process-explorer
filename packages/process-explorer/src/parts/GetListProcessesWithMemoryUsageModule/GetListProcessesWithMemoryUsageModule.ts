@@ -5,11 +5,15 @@ import type {
 } from '../ProcessItem/ProcessItem.ts'
 import * as IsWindows from '../IsWindows/IsWindows.ts'
 
+export interface ListProcessesOptions {
+  readonly electronPidMap?: PidMap | undefined
+  readonly includeElectronData?: boolean
+  readonly rootPid: number
+}
+
 export interface ListProcessesWithMemoryUsageModule {
   readonly listProcessesWithMemoryUsage: (
-    rootPid: number,
-    includeElectronData?: boolean,
-    pidMap?: PidMap,
+    options: ListProcessesOptions,
   ) => Promise<readonly ProcessItem[] | readonly ProcessItemWithDepth[]>
 }
 
