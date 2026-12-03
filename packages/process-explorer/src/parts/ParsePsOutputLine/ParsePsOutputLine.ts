@@ -11,11 +11,11 @@ export const parsePsOutputLine = (line: string): ParsedPsLine => {
   const memoryField = ReadPsField.readField(trimmedLine, loadField.nextIndex)
   const cmd = trimmedLine.slice(memoryField.nextIndex).trim()
   if (
+    cmd &&
     pidField.value &&
     ppidField.value &&
     loadField.value &&
-    memoryField.value &&
-    cmd
+    memoryField.value
   ) {
     return {
       cmd,

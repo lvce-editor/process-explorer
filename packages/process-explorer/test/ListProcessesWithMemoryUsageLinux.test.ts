@@ -5,16 +5,16 @@ beforeEach(() => {
   jest.clearAllMocks()
 })
 
-jest.unstable_mockModule('node:fs', () => ({
-  readdirSync: jest.fn(() => ['10', '20', '30', 'self']),
-  readFileSync: jest.fn(actualReadFileSync),
-}))
+const readdirSync = jest.fn(() => ['10', '20', '30', 'self'])
+const readFileSync = jest.fn((path: string, encoding: 'utf8') =>
+  actualReadFileSync(path, encoding),
+)
+jest.unstable_mockModule('node:fs', () => ({ readdirSync, readFileSync }))
 
 jest.unstable_mockModule('node:path', () => ({
   join: (...parts: readonly string[]): string => parts.join('/'),
 }))
 
-const fs = await import('node:fs')
 const ListProcessesWithMemoryUsage =
   await import('../src/parts/ListProcessesWithMemoryUsageLinux/ListProcessesWithMemoryUsageLinux.ts')
 
@@ -42,8 +42,7 @@ const createStat = (
 }
 
 test('listProcessesWithMemoryUsage - reads command lines only for the selected tree', async () => {
-  // @ts-ignore
-  fs.readFileSync.mockImplementation((path: string) => {
+  readFileSync.mockImplementation((path: string) => {
     const files: Record<string, string> = {
       '/proc/10/cmdline': 'electron\0.\0',
       '/proc/10/smaps_rollup': 'Rss: 100 kB\nPss: 50 kB\n',
@@ -79,18 +78,13 @@ test('listProcessesWithMemoryUsage - reads command lines only for the selected t
       ppid: 10,
     },
   ])
-  expect(fs.readFileSync).not.toHaveBeenCalledWith('/proc/30/cmdline', 'utf8')
-  expect(fs.readFileSync).not.toHaveBeenCalledWith(
-    '/proc/30/smaps_rollup',
-    'utf8',
-  )
+  expect(readFileSync).not.toHaveBeenCalledWith('/proc/30/cmdline', 'utf8')
+  expect(readFileSync).not.toHaveBeenCalledWith('/proc/30/smaps_rollup', 'utf8')
 })
 
 test('listProcessesWithMemoryUsage - uses the process name when cmdline is empty', async () => {
-  // @ts-ignore
-  fs.readdirSync.mockReturnValue(['20'])
-  // @ts-ignore
-  fs.readFileSync.mockImplementation((path: string) => {
+  readdirSync.mockReturnValue(['20'])
+  readFileSync.mockImplementation((path: string) => {
     if (path.endsWith('/stat')) {
       return createStat(20, 'kernel worker', 10, 200)
     }
@@ -112,10 +106,8 @@ test('listProcessesWithMemoryUsage - uses the process name when cmdline is empty
 })
 
 test('listProcessesWithMemoryUsage - falls back to RSS when PSS is unavailable', async () => {
-  // @ts-ignore
-  fs.readdirSync.mockReturnValue(['10'])
-  // @ts-ignore
-  fs.readFileSync.mockImplementation((path: string) => {
+  readdirSync.mockReturnValue(['10'])
+  readFileSync.mockImplementation((path: string) => {
     if (path.endsWith('/stat')) {
       return createStat(10, 'main', 1, 100)
     }
@@ -140,10 +132,8 @@ test('listProcessesWithMemoryUsage - falls back to RSS when PSS is unavailable',
 })
 
 test('listProcessesWithMemoryUsage - ignores a process that exits while reading stat', async () => {
-  // @ts-ignore
-  fs.readdirSync.mockReturnValue(['10', '20'])
-  // @ts-ignore
-  fs.readFileSync.mockImplementation((path: string) => {
+  readdirSync.mockReturnValue(['10', '20'])
+  readFileSync.mockImplementation((path: string) => {
     if (path === '/proc/10/stat') {
       return createStat(10, 'main', 1, 100)
     }
@@ -159,10 +149,8 @@ test('listProcessesWithMemoryUsage - ignores a process that exits while reading 
 })
 
 test('listProcessesWithMemoryUsage - ignores a process that exits while reading cmdline', async () => {
-  // @ts-ignore
-  fs.readdirSync.mockReturnValue(['10'])
-  // @ts-ignore
-  fs.readFileSync.mockImplementation((path: string) => {
+  readdirSync.mockReturnValue(['10'])
+  readFileSync.mockImplementation((path: string) => {
     if (path.endsWith('/stat')) {
       return createStat(10, 'main', 1, 100)
     }
@@ -175,10 +163,8 @@ test('listProcessesWithMemoryUsage - ignores a process that exits while reading 
 })
 
 test('listProcessesWithMemoryUsage - rejects an invalid stat file', async () => {
-  // @ts-ignore
-  fs.readdirSync.mockReturnValue(['10'])
-  // @ts-ignore
-  fs.readFileSync.mockReturnValue('invalid')
+  readdirSync.mockReturnValue(['10'])
+  readFileSync.mockReturnValue('invalid')
 
   await expect(
     ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {}),

@@ -8,10 +8,10 @@ const state: State = {
   rpc: undefined,
 }
 
-export const invoke = async (
+export const invoke = async <Result>(
   method: string,
   ...params: readonly unknown[]
-): Promise<any> => {
+): Promise<Result> => {
   const { rpc } = state
   if (!rpc) {
     throw new Error('RemoteProcessExplorerModule is not initialized')

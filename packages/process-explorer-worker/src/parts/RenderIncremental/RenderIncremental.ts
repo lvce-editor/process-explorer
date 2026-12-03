@@ -6,7 +6,7 @@ import * as RenderItems from '../RenderItems/RenderItems.ts'
 export const renderIncremental = (
   oldState: ProcessExplorerState,
   newState: ProcessExplorerState,
-): readonly any[] => {
+): readonly [string, number, ReturnType<typeof diffTree>] => {
   const oldDom = RenderItems.renderItems(oldState, oldState)[2]
   const newDom = RenderItems.renderItems(newState, newState)[2]
   const patches = diffTree(oldDom, newDom)

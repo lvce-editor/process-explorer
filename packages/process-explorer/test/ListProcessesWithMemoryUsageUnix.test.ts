@@ -4,27 +4,33 @@ beforeEach(() => {
   jest.clearAllMocks()
 })
 
-jest.unstable_mockModule('node:child_process', () => ({
-  execFile: jest.fn(() => {
-    throw new Error('not implemented')
-  }),
-}))
+type ExecFileCallback = (
+  error: Error | null,
+  output?: { stdout: string },
+) => void
+const execFile = jest.fn<
+  (command: string, args: readonly string[], callback: ExecFileCallback) => void
+>(() => {
+  throw new Error('not implemented')
+})
+jest.unstable_mockModule('node:child_process', () => ({ execFile }))
 
 jest.unstable_mockModule('../src/parts/IsMacos/IsMacos.ts', () => ({
   isMacOs: true,
 }))
 
 jest.unstable_mockModule('node:path', () => ({
-  join: (...parts: readonly any[]): string => {
+  join: (...parts: readonly unknown[]): string => {
     return parts.join('/')
   },
 }))
 
+const readFile = jest.fn<() => Promise<string>>(async () => {
+  throw new Error('not implemented')
+})
 jest.unstable_mockModule('node:fs/promises', () => ({
   readdir: jest.fn(() => []),
-  readFile: jest.fn(() => {
-    throw new Error('not implemented')
-  }),
+  readFile,
 }))
 
 const createPidMap = jest.fn((): Record<string, never> => {
@@ -35,14 +41,11 @@ jest.unstable_mockModule('../src/parts/CreatePidMap/CreatePidMap.js', () => ({
   createPidMap,
 }))
 
-const childProcess = await import('node:child_process')
-const fsPromises = await import('node:fs/promises')
 const ListProcessesWithMemoryUsage =
   await import('../src/parts/ListProcessesWithMemoryUsageUnix/ListProcessesWithMemoryUsageUnix.js')
 
 test('listProcessesWithMemoryUsage', async () => {
-  // @ts-ignore
-  childProcess.execFile.mockImplementation((command, args, callback) => {
+  execFile.mockImplementation((command, args, callback) => {
     callback(null, {
       stdout: `1       0  0.0  4096 /sbin/init splash
 2127    1442  0.0  8092 /usr/libexec/gsd-keyboard
@@ -55,11 +58,11 @@ test('listProcessesWithMemoryUsage', async () => {
 `,
     })
   })
-  // @ts-ignore
-  fsPromises.readFile.mockImplementation(() => '41700 2023 1199 224 0 5027 0')
-  // @ts-ignore
+  readFile.mockResolvedValue('41700 2023 1199 224 0 5027 0')
   expect(
-    await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(1442),
+    await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      rootPid: 1442,
+    }),
   ).toEqual([
     {
       cmd: '/usr/libexec/gsd-keyboard',
@@ -122,19 +125,20 @@ test('listProcessesWithMemoryUsage', async () => {
 })
 
 test('listProcessesWithMemoryUsage - without electron data', async () => {
-  // @ts-ignore
-  childProcess.execFile.mockImplementation((command, args, callback) => {
+  execFile.mockImplementation((command, args, callback) => {
     callback(null, {
       stdout: `1       0  0.0  4096 /sbin/init splash
 2127    1442  0.0  8092 /usr/libexec/gsd-keyboard
 `,
     })
   })
-  // @ts-ignore
-  fsPromises.readFile.mockImplementation(() => '41700 2023 1199 224 0 5027 0')
+  readFile.mockResolvedValue('41700 2023 1199 224 0 5027 0')
 
   await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(1442, false),
+    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      includeElectronData: false,
+      rootPid: 1442,
+    }),
   ).resolves.toEqual([
     {
       cmd: '/usr/libexec/gsd-keyboard',
@@ -149,19 +153,20 @@ test('listProcessesWithMemoryUsage - without electron data', async () => {
 })
 
 test('listProcessesWithMemoryUsage - uses memory reported by ps', async () => {
-  // @ts-ignore
-  childProcess.execFile.mockImplementation((command, args, callback) => {
+  execFile.mockImplementation((command, args, callback) => {
     callback(null, {
       stdout: '2127    1442  0.0  8092 /usr/libexec/gsd-keyboard',
     })
   })
-  // @ts-ignore
-  fsPromises.readFile.mockImplementation(() => {
+  readFile.mockImplementation(() => {
     throw new Error('statm should not be read')
   })
 
   await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(2127, false),
+    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      includeElectronData: false,
+      rootPid: 2127,
+    }),
   ).resolves.toEqual([
     {
       cmd: '/usr/libexec/gsd-keyboard',
@@ -172,24 +177,26 @@ test('listProcessesWithMemoryUsage - uses memory reported by ps', async () => {
       ppid: 1442,
     },
   ])
-  expect(fsPromises.readFile).not.toHaveBeenCalled()
+  expect(readFile).not.toHaveBeenCalled()
 })
 
 test('listProcessesWithMemoryUsage - with provided electron pid map', async () => {
-  // @ts-ignore
-  childProcess.execFile.mockImplementation((command, args, callback) => {
+  execFile.mockImplementation((command, args, callback) => {
     callback(null, {
       stdout: `1442       1  0.0  8092 electron
 2127    1442  0.0  8092 electron --type=utility
 `,
     })
   })
-  // @ts-ignore
-  fsPromises.readFile.mockImplementation(() => '41700 2023 1199 224 0 5027 0')
+  readFile.mockResolvedValue('41700 2023 1199 224 0 5027 0')
 
   await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(1442, false, {
-      2127: 'shared-process',
+    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      electronPidMap: {
+        2127: 'shared-process',
+      },
+      includeElectronData: false,
+      rootPid: 1442,
     }),
   ).resolves.toEqual([
     {
@@ -213,18 +220,17 @@ test('listProcessesWithMemoryUsage - with provided electron pid map', async () =
 })
 
 test('listProcessesWithMemoryUsage - bug with parsing this specific line', async () => {
-  // @ts-ignore
-  childProcess.execFile.mockImplementation((command, args, callback) => {
+  execFile.mockImplementation((command, args, callback) => {
     callback(null, {
       stdout:
         ' 25666   24775  131  8092 /snap/code/97/usr/share/code/code --ms-enable-electron-run-as-node --max-old-space-size=3072 /snap/code/97/usr/share/code/resources/app/extensions/node_modules/typescript/lib/tsserver.js --useInferredProjectPerProjectRoot --disableAutomaticTypingAcquisition --enableTelemetry --cancellationPipeName /tmp/vscode-typescript1000/25df66cb1c287c2f519c/tscancellation-9462d6e60479e4eb5d2f.tmp* --locale en --noGetErrOnBackgroundUpdate --validateDefaultNpmLocation --useNodeIpc',
     })
   })
-  // @ts-ignore
-  fsPromises.readFile.mockImplementation(() => '41700 2023 1199 224 0 5027 0')
-  // @ts-ignore
+  readFile.mockResolvedValue('41700 2023 1199 224 0 5027 0')
   expect(
-    await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(25_666),
+    await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      rootPid: 25_666,
+    }),
   ).toEqual([
     {
       cmd: '/snap/code/97/usr/share/code/code --ms-enable-electron-run-as-node --max-old-space-size=3072 /snap/code/97/usr/share/code/resources/app/extensions/node_modules/typescript/lib/tsserver.js --useInferredProjectPerProjectRoot --disableAutomaticTypingAcquisition --enableTelemetry --cancellationPipeName /tmp/vscode-typescript1000/25df66cb1c287c2f519c/tscancellation-9462d6e60479e4eb5d2f.tmp* --locale en --noGetErrOnBackgroundUpdate --validateDefaultNpmLocation --useNodeIpc',
@@ -238,28 +244,26 @@ test('listProcessesWithMemoryUsage - bug with parsing this specific line', async
 })
 
 test('listProcessesWithMemoryUsage - error - line could not be parsed', async () => {
-  // @ts-ignore
-  childProcess.execFile.mockImplementation((command, args, callback) => {
+  execFile.mockImplementation((command, args, callback) => {
     callback(null, { stdout: 'abc' })
   })
   await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(1),
+    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({ rootPid: 1 }),
   ).rejects.toThrow(new Error('line could not be parsed: abc'))
 })
 
 test('listProcessesWithMemoryUsage - detect chrome devtools', async () => {
-  // @ts-ignore
-  childProcess.execFile.mockImplementation((command, args, callback) => {
+  execFile.mockImplementation((command, args, callback) => {
     callback(null, {
       stdout:
         ' 25666   24775  131  8092 /snap/code/97/usr/share/code/code --ms-enable-electron-run-as-node --max-old-space-size=3072 /snap/code/97/usr/share/code/resources/app/extensions/node_modules/typescript/lib/tsserver.js --useInferredProjectPerProjectRoot --disableAutomaticTypingAcquisition --enableTelemetry --cancellationPipeName /tmp/vscode-typescript1000/25df66cb1c287c2f519c/tscancellation-9462d6e60479e4eb5d2f.tmp* --locale en --noGetErrOnBackgroundUpdate --validateDefaultNpmLocation --useNodeIpc',
     })
   })
-  // @ts-ignore
-  fsPromises.readFile.mockImplementation(() => '41700 2023 1199 224 0 5027 0')
-  // @ts-ignore
+  readFile.mockResolvedValue('41700 2023 1199 224 0 5027 0')
   expect(
-    await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(25_666),
+    await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
+      rootPid: 25_666,
+    }),
   ).toEqual([
     {
       cmd: '/snap/code/97/usr/share/code/code --ms-enable-electron-run-as-node --max-old-space-size=3072 /snap/code/97/usr/share/code/resources/app/extensions/node_modules/typescript/lib/tsserver.js --useInferredProjectPerProjectRoot --disableAutomaticTypingAcquisition --enableTelemetry --cancellationPipeName /tmp/vscode-typescript1000/25df66cb1c287c2f519c/tscancellation-9462d6e60479e4eb5d2f.tmp* --locale en --noGetErrOnBackgroundUpdate --validateDefaultNpmLocation --useNodeIpc',

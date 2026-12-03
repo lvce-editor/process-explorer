@@ -12,12 +12,17 @@ const processExplorerWorkerDist = join(
   'dist-process-explorer-worker',
 )
 
-const readJson = async (path: string): Promise<any> => {
+interface PackageMetadata {
+  [key: string]: unknown
+  optionalDependencies?: Record<string, string>
+}
+
+const readJson = async (path: string): Promise<PackageMetadata> => {
   const content = await readFile(path, 'utf8')
   return JSON.parse(content)
 }
 
-const writeJson = async (path: string, json: any): Promise<void> => {
+const writeJson = async (path: string, json: unknown): Promise<void> => {
   await writeFile(path, JSON.stringify(json, null, 2) + '\n')
 }
 

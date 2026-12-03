@@ -2,6 +2,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer.expand-collapse'
 
+// Requires the integrated process explorer and its process-list backend.
 export const skip = 1
 
 export const test: Test = async ({ expect, Locator, ProcessExplorer }) => {
@@ -10,19 +11,15 @@ export const test: Test = async ({ expect, Locator, ProcessExplorer }) => {
   const table = Locator('.ProcessExplorerTable')
   const expandableRow = Locator(
     '.ProcessExplorerRow[aria-expanded="true"]',
-  ).first()
+  ).nth(0)
   const collapsedRow = Locator(
     '.ProcessExplorerRow[aria-expanded="false"]',
-  ).first()
-  const expandedRow = Locator(
-    '.ProcessExplorerRow[aria-expanded="true"]',
-  ).first()
+  ).nth(0)
+  const expandedRow = Locator('.ProcessExplorerRow[aria-expanded="true"]').nth(
+    0,
+  )
   await expect(table).toBeVisible()
-  try {
-    await expect(expandableRow).toBeVisible()
-  } catch {
-    return
-  }
+  await expect(expandableRow).toBeVisible()
 
   // act
   await ProcessExplorer.collapseAll()

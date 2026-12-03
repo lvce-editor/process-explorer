@@ -1,4 +1,4 @@
-import type { PidMap } from '../PidMap/PidMap.ts'
+import type { ListProcessesOptions } from '../GetListProcessesWithMemoryUsageModule/GetListProcessesWithMemoryUsageModule.ts'
 import type { ProcessItemWithDepth } from '../ProcessItem/ProcessItem.ts'
 import * as CreatePidMap from '../CreatePidMap/CreatePidMap.ts'
 import * as GetPsOutput from '../GetPsOutput/GetPsOutput.ts'
@@ -7,11 +7,11 @@ import * as IsMacos from '../IsMacos/IsMacos.ts'
 import * as ListProcessesWithMemoryUsageLinux from '../ListProcessesWithMemoryUsageLinux/ListProcessesWithMemoryUsageLinux.ts'
 import * as ParsePsOutput from '../ParsePsOutput/ParsePsOutput.ts'
 
-export const listProcessesWithMemoryUsage = async (
-  rootPid: number,
+export const listProcessesWithMemoryUsage = async ({
+  electronPidMap,
   includeElectronData = true,
-  electronPidMap?: PidMap,
-): Promise<readonly ProcessItemWithDepth[]> => {
+  rootPid,
+}: ListProcessesOptions): Promise<readonly ProcessItemWithDepth[]> => {
   const pidMap =
     electronPidMap ??
     (includeElectronData ? await CreatePidMap.createPidMap() : {})

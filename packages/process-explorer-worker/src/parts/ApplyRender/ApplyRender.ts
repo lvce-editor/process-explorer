@@ -1,17 +1,18 @@
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
+import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import * as GetRenderer from '../GetRenderer/GetRenderer.ts'
 
 export const applyRender = (
   oldState: ProcessExplorerState,
   newState: ProcessExplorerState,
   diffResult: readonly number[],
-): readonly any[] => {
-  const commands: any[] = []
+): readonly RenderCommand[] => {
+  const commands: RenderCommand[] = []
   for (const item of diffResult) {
     const fn = GetRenderer.getRenderer(item)
     const result = fn(oldState, newState)
     if (result.length > 0) {
-      commands.push(result)
+      commands.push(result as RenderCommand)
     }
   }
   return commands

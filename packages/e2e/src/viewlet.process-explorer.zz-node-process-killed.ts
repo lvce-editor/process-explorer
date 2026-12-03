@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.process-explorer.node-process-killed'
+export const name = 'viewlet.process-explorer.zz-node-process-killed'
 
 export const test: Test = async ({
   Command,
@@ -40,20 +40,14 @@ export const test: Test = async ({
       '.ProcessExplorerRowFocused[title*="processExplorerMain.ts"]:not([title*="--process-explorer="])',
     )
     await expect(focusedProcessExplorerProcess).toBeVisible()
-    try {
+    // Windows WebKit cannot render this menu because it lacks OffscreenCanvas.
+    if (typeof OffscreenCanvas === 'undefined') {
+      await Command.execute('ProcessExplorer.killProcess')
+    } else {
       await Command.execute('ProcessExplorer.handleContextMenu')
       const killProcess = Locator('.MenuItem', { hasText: 'Kill Process' })
       await expect(killProcess).toBeVisible()
       await ContextMenu.selectItem('Kill Process')
-    } catch (error) {
-      // Windows WebKit cannot render the menu because it lacks OffscreenCanvas.
-      if (
-        typeof OffscreenCanvas !== 'undefined' ||
-        !String(error).includes('OffscreenCanvas')
-      ) {
-        throw error
-      }
-      await Command.execute('ProcessExplorer.killProcess')
     }
 
     // assert

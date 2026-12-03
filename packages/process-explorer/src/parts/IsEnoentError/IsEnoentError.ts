@@ -1,12 +1,12 @@
 import * as IsEnoentErrorLinux from '../IsEnoentErrorLinux/IsEnoentErrorLinux.ts'
 import * as IsEnoentErrorWindows from '../IsEnoentErrorWindows/IsEnoentErrorWindows.ts'
 
-export const isEnoentError = (error: any): boolean => {
-  if (!error) {
-    return false
-  }
+export const isEnoentError = (
+  error: unknown,
+): boolean | '' | null | undefined => {
   return (
-    IsEnoentErrorLinux.isEnoentErrorLinux(error) ||
-    IsEnoentErrorWindows.isEnoentErrorWindows(error)
+    !!error &&
+    (IsEnoentErrorLinux.isEnoentErrorLinux(error) ||
+      IsEnoentErrorWindows.isEnoentErrorWindows(error))
   )
 }

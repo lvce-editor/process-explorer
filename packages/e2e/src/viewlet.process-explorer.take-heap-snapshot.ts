@@ -6,9 +6,8 @@ const isWebKit =
   navigator.userAgent.includes('AppleWebKit') &&
   !navigator.userAgent.includes('Chrome')
 
+// The fixture requires the Unix Node.js inspector signal used to take snapshots.
 export const skip = navigator.platform === 'Win32'
-
-const maxRefreshAttempts = 20
 
 export const test: Test = async ({
   Command,
@@ -23,15 +22,7 @@ export const test: Test = async ({
   try {
     await Command.execute('ProcessExplorer.createE2eFixtureProcess', marker)
     const row = Locator(`.ProcessExplorerRow[title*="${marker}"]`)
-    for (let i = 0; i < maxRefreshAttempts; i++) {
-      await ProcessExplorer.refresh()
-      try {
-        await expect(row).toBeVisible()
-        break
-      } catch {
-        // keep refreshing while the process appears in ps
-      }
-    }
+    await ProcessExplorer.refresh()
     await expect(row).toBeVisible()
 
     await ProcessExplorer.focusFirst()

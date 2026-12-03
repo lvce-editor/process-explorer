@@ -5,7 +5,7 @@ export const createE2eFixtureProcess = async (
   state: ProcessExplorerState,
   marker: string,
 ): Promise<ProcessExplorerState> => {
-  const pid = await ProcessExplorer.invoke(
+  const pid = await ProcessExplorer.invoke<number>(
     'Process.createE2eFixtureProcess',
     marker,
   )

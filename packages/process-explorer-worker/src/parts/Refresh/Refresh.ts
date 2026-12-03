@@ -16,10 +16,10 @@ import * as RemoteProcessExplorer from '../RemoteProcessExplorer/RemoteProcessEx
 import * as ReparentSharedProcessChildren from '../ReparentSharedProcessChildren/ReparentSharedProcessChildren.ts'
 
 interface ProcessExplorerRpc {
-  readonly invoke: (
+  readonly invoke: <Result>(
     method: string,
     ...params: readonly unknown[]
-  ) => Promise<any>
+  ) => Promise<Result>
 }
 
 const getFocusedIndex = (
@@ -107,9 +107,10 @@ export const refresh = async (
       stateRootPid,
       includeElectronData,
     )
-    const pidMap = includeElectronData
-      ? await MainProcess.invoke('CreatePidMap.createPidMap')
-      : undefined
+    const pidMap: Readonly<Record<number, string>> | undefined =
+      includeElectronData
+        ? await MainProcess.invoke('CreatePidMap.createPidMap')
+        : undefined
     const processes = normalizeProcesses(
       await listProcesses(ProcessExplorerModule, rootPid, pidMap),
       'local',

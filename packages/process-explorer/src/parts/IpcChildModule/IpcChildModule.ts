@@ -9,21 +9,21 @@ import {
 import * as IpcChildType from '../IpcChildType/IpcChildType.ts'
 
 interface RpcFactory {
-  (options: any): Promise<Rpc>
+  (options: Readonly<Record<string, unknown>>): Promise<Rpc>
 }
 
 export const getModule = (method: number): RpcFactory => {
   switch (method) {
     case IpcChildType.ElectronMessagePort:
-      return ElectronMessagePortRpcClient.create
+      return ElectronMessagePortRpcClient.create as RpcFactory
     case IpcChildType.ElectronUtilityProcess:
-      return ElectronUtilityProcessRpcClient.create
+      return ElectronUtilityProcessRpcClient.create as RpcFactory
     case IpcChildType.NodeForkedProcess:
-      return NodeForkedProcessRpcClient.create
+      return NodeForkedProcessRpcClient.create as RpcFactory
     case IpcChildType.NodeWorker:
-      return NodeWorkerRpcClient.create
+      return NodeWorkerRpcClient.create as RpcFactory
     case IpcChildType.WebSocket:
-      return NodeWebSocketRpcClient.create
+      return NodeWebSocketRpcClient.create as RpcFactory
     default:
       throw new Error('unexpected ipc type')
   }

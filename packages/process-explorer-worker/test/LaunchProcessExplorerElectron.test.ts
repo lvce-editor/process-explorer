@@ -19,7 +19,7 @@ const create = jest.fn(
   async ({
     send,
   }: {
-    readonly commandMap: Readonly<Record<string, any>>
+    readonly commandMap: Readonly<Record<string, unknown>>
     readonly send: (port: MessagePort) => Promise<void>
   }) => {
     await send({} as MessagePort)

@@ -11,7 +11,8 @@ afterEach(() => {
   jest.useRealTimers()
 })
 
-const createState = (uid: number): void => {
+const createState = (): void => {
+  const uid = 7
   const state = {
     ...createDefaultState(),
     uid,
@@ -25,7 +26,7 @@ test('auto refresh - invokes process explorer update', async () => {
   using _mockRpc = RendererWorker.registerMockRpc({
     'ProcessExplorer.update': update,
   })
-  createState(7)
+  createState()
 
   AutoRefresh.start(7, 100)
   await jest.advanceTimersByTimeAsync(100)
@@ -39,7 +40,7 @@ test('auto refresh - does not create duplicate intervals', async () => {
   using _mockRpc = RendererWorker.registerMockRpc({
     'ProcessExplorer.update': update,
   })
-  createState(7)
+  createState()
 
   AutoRefresh.start(7, 100)
   AutoRefresh.start(7, 100)
@@ -55,7 +56,7 @@ test('auto refresh - skips overlapping updates', async () => {
   using _mockRpc = RendererWorker.registerMockRpc({
     'ProcessExplorer.update': update,
   })
-  createState(7)
+  createState()
 
   AutoRefresh.start(7, 100)
   await jest.advanceTimersByTimeAsync(100)
@@ -72,12 +73,12 @@ test('auto refresh - clears interval when state is disposed', async () => {
   using _mockRpc = RendererWorker.registerMockRpc({
     'ProcessExplorer.update': update,
   })
-  createState(7)
+  createState()
 
   AutoRefresh.start(7, 100)
   ProcessExplorerStates.dispose(7)
   await jest.advanceTimersByTimeAsync(100)
-  createState(7)
+  createState()
   await jest.advanceTimersByTimeAsync(100)
 
   expect(update).not.toHaveBeenCalled()
@@ -89,7 +90,7 @@ test('auto refresh - dispose clears interval and state', async () => {
   using _mockRpc = RendererWorker.registerMockRpc({
     'ProcessExplorer.update': update,
   })
-  createState(7)
+  createState()
 
   AutoRefresh.start(7, 100)
   await Dispose.dispose(7)
@@ -105,7 +106,7 @@ test('auto refresh - zero interval disables updates', async () => {
   using _mockRpc = RendererWorker.registerMockRpc({
     'ProcessExplorer.update': update,
   })
-  createState(7)
+  createState()
 
   AutoRefresh.start(7, 0)
   await jest.advanceTimersByTimeAsync(1000)
@@ -119,7 +120,7 @@ test('auto refresh - negative interval disables updates', async () => {
   using _mockRpc = RendererWorker.registerMockRpc({
     'ProcessExplorer.update': update,
   })
-  createState(7)
+  createState()
 
   AutoRefresh.start(7, -1)
   await jest.advanceTimersByTimeAsync(1000)
