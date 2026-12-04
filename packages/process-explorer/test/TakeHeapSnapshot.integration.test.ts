@@ -2,7 +2,6 @@ import { expect, test } from '@jest/globals'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { readFile, rm } from 'node:fs/promises'
-import { setTimeout } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import * as TakeHeapSnapshot from '../src/parts/TakeHeapSnapshot/TakeHeapSnapshot.ts'
 
@@ -24,15 +23,19 @@ test('takes a heap snapshot from a node process', async () => {
   }
   const child = spawn(
     process.execPath,
-    ['-e', 'setInterval(() => {}, 1000)', 'snapshot-target'],
+    [
+      '-e',
+      'console.log("ready"); setInterval(() => {}, 1000)',
+      'snapshot-target',
+    ],
     {
-      stdio: 'ignore',
+      stdio: ['ignore', 'pipe', 'ignore'],
     },
   )
   let snapshotUri = ''
   try {
     expect(child.pid).toEqual(expect.any(Number))
-    await setTimeout(200)
+    await once(child.stdout, 'data')
     snapshotUri = await TakeHeapSnapshot.takeHeapSnapshot(
       child.pid as number,
       `${process.execPath} -e "setInterval(() => {}, 1000)" snapshot-target`,
