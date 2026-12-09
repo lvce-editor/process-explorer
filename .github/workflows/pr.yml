@@ -68,3 +68,78 @@ jobs:
         env:
           PLAYWRIGHT_BROWSERS_PATH: 0
       - run: npm run lint
+
+  reproduce-windows-firefox:
+    name: Windows Firefox attempt ${{ matrix.attempt }}
+    strategy:
+      fail-fast: false
+      matrix:
+        attempt:
+          [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+          ]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: '.nvmrc'
+      - name: npm ci
+        run: npm ci --target="$(cat .nvmrc)"
+        shell: bash
+        env:
+          npm_config_enable_lto: 'false'
+          npm_config_enable_thin_lto: 'false'
+      - name: Build
+        run: npm run build
+      - name: Build static
+        run: npm run build:static
+      - name: Install Playwright browsers
+        working-directory: ./packages/e2e
+        run: npx playwright install chromium firefox webkit
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: 0
+      - name: e2e
+        working-directory: ./packages/e2e
+        run: npm run e2e:headless
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: 0
+      - name: Trace process explorer reconnect
+        run: node packages/e2e/trace-process-explorer-reconnect.mjs
+      - name: e2e firefox
+        working-directory: ./packages/e2e
+        run: npm run e2e:firefox:headless -- --trace-renderer-worker 2>&1 | tee firefox-e2e.log
+        shell: bash
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: 0
+      - name: Export process explorer browser timeline
+        if: always()
+        run: node packages/e2e/export-process-explorer-reconnect-trace.mjs
+      - name: Upload Firefox e2e diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-firefox-attempt-${{ matrix.attempt }}
+          path: |
+            packages/e2e/firefox-e2e.log
+            packages/e2e/reconnect-browser-timeline.json
