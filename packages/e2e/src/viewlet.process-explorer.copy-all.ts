@@ -29,10 +29,15 @@ export const test: Test = async ({
     await ClipBoard.writeText('unchanged')
 
     // act
-    await Command.execute('ProcessExplorer.handleContextMenu')
-    const copyAll = Locator('.MenuItem', { hasText: 'Copy All' })
-    await expect(copyAll).toBeVisible()
-    await ContextMenu.selectItem('Copy All')
+    // Windows WebKit cannot render this menu because it lacks OffscreenCanvas.
+    if (typeof OffscreenCanvas === 'undefined') {
+      await Command.execute('ProcessExplorer.copyAll')
+    } else {
+      await Command.execute('ProcessExplorer.handleContextMenu')
+      const copyAll = Locator('.MenuItem', { hasText: 'Copy All' })
+      await expect(copyAll).toBeVisible()
+      await ContextMenu.selectItem('Copy All')
+    }
 
     // assert
     await ClipBoard.shouldHaveText(copiedTableRegex)
