@@ -1,5 +1,7 @@
 import { terminate } from '@lvce-editor/viewlet-registry'
 import * as CollapseAll from '../CollapseAll/CollapseAll.ts'
+import * as CopyAllProcesses from '../CopyAllProcesses/CopyAllProcesses.ts'
+import * as CopyProcess from '../CopyProcess/CopyProcess.ts'
 import * as Create from '../Create/Create.ts'
 import * as DebugProcess from '../DebugProcess/DebugProcess.ts'
 import * as Diff2 from '../Diff2/Diff2.ts'
@@ -46,6 +48,12 @@ const handleDirectMessagePort = (
 export const commandMap = {
   'ProcessExplorer.collapseAll': ProcessExplorerStates.wrapCommand(
     CollapseAll.collapseAll,
+  ),
+  'ProcessExplorer.copy': ProcessExplorerStates.wrapCommand(
+    CopyProcess.copyProcess,
+  ),
+  'ProcessExplorer.copyAll': ProcessExplorerStates.wrapCommand(
+    CopyAllProcesses.copyAllProcesses,
   ),
   'ProcessExplorer.create': Create.create,
   'ProcessExplorer.createE2eFixtureProcess': ProcessExplorerStates.wrapCommand(

@@ -1,0 +1,48 @@
+import type { Test } from '@lvce-editor/test-with-playwright'
+
+export const name = 'viewlet.process-explorer.copy'
+
+const copiedRowRegex = /^[^\t\n]+\t\d+\t\d+(\.\d)? [kMGT]?B$/
+
+export const test: Test = async ({
+  ClipBoard,
+  Command,
+  ContextMenu,
+  expect,
+  Locator,
+  ProcessExplorer,
+}) => {
+  // arrange
+  await ClipBoard.enableMemoryClipBoard()
+  await ProcessExplorer.open()
+  const marker = `process-explorer-e2e-copy-${Date.now()}`
+
+  try {
+    await Command.execute('ProcessExplorer.createE2eFixtureProcess', marker)
+    const row = Locator(`.ProcessExplorerRow[title*="${marker}"]`)
+    await ProcessExplorer.refresh()
+    await expect(row).toBeVisible()
+    await ProcessExplorer.focusFirst()
+    const focusedRow = Locator(`.ProcessExplorerRowFocused[title*="${marker}"]`)
+    await expect(focusedRow).toBeVisible()
+    await ClipBoard.writeText('unchanged')
+
+    // act
+    // Windows WebKit cannot render this menu because it lacks OffscreenCanvas.
+    if (typeof OffscreenCanvas === 'undefined') {
+      await Command.execute('ProcessExplorer.copy')
+    } else {
+      await Command.execute('ProcessExplorer.handleContextMenu')
+      const copyAll = Locator('.MenuItem', { hasText: 'Copy All' })
+      await expect(copyAll).toBeVisible()
+      await ContextMenu.selectItem('Copy')
+    }
+
+    // assert
+    await ClipBoard.shouldHaveText(copiedRowRegex)
+  } finally {
+    await Command.execute('ProcessExplorer.disposeE2eFixtureProcess', marker)
+    await Command.execute('ProcessExplorer.setRootProcessId', -1)
+    await ProcessExplorer.refresh()
+  }
+}

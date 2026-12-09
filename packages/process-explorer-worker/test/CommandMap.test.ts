@@ -35,4 +35,10 @@ test('commandMap exposes context menu commands', () => {
   expect(CommandMap.commandMap['ProcessExplorer.showWorkers']).toEqual(
     expect.any(Function),
   )
+  expect(CommandMap.commandMap['ProcessExplorer.copy']).toEqual(
+    expect.any(Function),
+  )
+  expect(CommandMap.commandMap['ProcessExplorer.copyAll']).toEqual(
+    expect.any(Function),
+  )
 })
