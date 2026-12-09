@@ -3,15 +3,37 @@ import type { MenuEntry } from '../MenuEntry/MenuEntry.ts'
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
 import * as IsDebuggable from '../IsDebuggable/IsDebuggable.ts'
 import * as IsRendererProcess from '../IsRendererProcess/IsRendererProcess.ts'
+import * as MenuEntrySeparator from '../MenuEntrySeparator/MenuEntrySeparator.ts'
 import * as MenuItemLabels from '../MenuItemLabels/MenuItemLabels.ts'
+
+const getCopyMenuEntries = (focusedIndex: number): readonly MenuEntry[] => {
+  return [
+    {
+      args: [focusedIndex],
+      command: 'ProcessExplorer.copy',
+      flags: MenuItemFlags.None,
+      id: 'copy',
+      label: MenuItemLabels.Copy,
+    },
+    {
+      command: 'ProcessExplorer.copyAll',
+      flags: MenuItemFlags.None,
+      id: 'copyAll',
+      label: MenuItemLabels.CopyAll,
+    },
+  ]
+}
 
 export const getMenuEntries = (
   state: ProcessExplorerState,
 ): readonly MenuEntry[] => {
   const { focusedIndex, visibleProcesses } = state
   const process = visibleProcesses[focusedIndex]
-  if (!process || process.synthetic) {
+  if (!process) {
     return []
+  }
+  if (process.synthetic) {
+    return getCopyMenuEntries(focusedIndex)
   }
   const menuEntries: MenuEntry[] = [
     {
@@ -50,5 +72,9 @@ export const getMenuEntries = (
       label: MenuItemLabels.ShowWorkers,
     })
   }
+  menuEntries.push(
+    MenuEntrySeparator.menuEntrySeparator,
+    ...getCopyMenuEntries(focusedIndex),
+  )
   return menuEntries
 }

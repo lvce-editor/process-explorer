@@ -68,6 +68,25 @@ test('getMenuEntries - debuggable process', () => {
       id: 'takeHeapSnapshot',
       label: 'Take Heap Snapshot',
     },
+    {
+      command: '',
+      flags: MenuItemFlags.Separator,
+      id: 'separator',
+      label: '',
+    },
+    {
+      args: [1],
+      command: 'ProcessExplorer.copy',
+      flags: MenuItemFlags.None,
+      id: 'copy',
+      label: 'Copy',
+    },
+    {
+      command: 'ProcessExplorer.copyAll',
+      flags: MenuItemFlags.None,
+      id: 'copyAll',
+      label: 'Copy All',
+    },
   ])
 })
 
@@ -84,6 +103,25 @@ test('getMenuEntries - normal process', () => {
       flags: MenuItemFlags.None,
       id: 'killProcess',
       label: 'Kill Process',
+    },
+    {
+      command: '',
+      flags: MenuItemFlags.Separator,
+      id: 'separator',
+      label: '',
+    },
+    {
+      args: [2],
+      command: 'ProcessExplorer.copy',
+      flags: MenuItemFlags.None,
+      id: 'copy',
+      label: 'Copy',
+    },
+    {
+      command: 'ProcessExplorer.copyAll',
+      flags: MenuItemFlags.None,
+      id: 'copyAll',
+      label: 'Copy All',
     },
   ])
 })
@@ -123,6 +161,25 @@ test('getMenuEntries - local renderer process', () => {
       id: 'showWorkers',
       label: 'Show Workers',
     },
+    {
+      command: '',
+      flags: MenuItemFlags.Separator,
+      id: 'separator',
+      label: '',
+    },
+    {
+      args: [1],
+      command: 'ProcessExplorer.copy',
+      flags: MenuItemFlags.None,
+      id: 'copy',
+      label: 'Copy',
+    },
+    {
+      command: 'ProcessExplorer.copyAll',
+      flags: MenuItemFlags.None,
+      id: 'copyAll',
+      label: 'Copy All',
+    },
   ])
 })
 
@@ -153,6 +210,25 @@ test('getMenuEntries - remote renderer process', () => {
       flags: MenuItemFlags.None,
       id: 'killProcess',
       label: 'Kill Process',
+    },
+    {
+      command: '',
+      flags: MenuItemFlags.Separator,
+      id: 'separator',
+      label: '',
+    },
+    {
+      args: [0],
+      command: 'ProcessExplorer.copy',
+      flags: MenuItemFlags.None,
+      id: 'copy',
+      label: 'Copy',
+    },
+    {
+      command: 'ProcessExplorer.copyAll',
+      flags: MenuItemFlags.None,
+      id: 'copyAll',
+      label: 'Copy All',
     },
   ])
 })
@@ -186,5 +262,19 @@ test('getMenuEntries - process group', () => {
       },
     ],
   }
-  expect(GetMenuEntries.getMenuEntries(state)).toEqual([])
+  expect(GetMenuEntries.getMenuEntries(state)).toEqual([
+    {
+      args: [0],
+      command: 'ProcessExplorer.copy',
+      flags: MenuItemFlags.None,
+      id: 'copy',
+      label: 'Copy',
+    },
+    {
+      command: 'ProcessExplorer.copyAll',
+      flags: MenuItemFlags.None,
+      id: 'copyAll',
+      label: 'Copy All',
+    },
+  ])
 })
