@@ -152,7 +152,7 @@ test('getMenuEntries - local renderer process', () => {
       command: 'ProcessExplorer.takeHeapSnapshot',
       flags: MenuItemFlags.None,
       id: 'takeHeapSnapshot',
-      label: 'Take Heap Snapshot',
+      label: 'Take Heap Snapshot (Renderer Main Thread)',
     },
     {
       args: [1],

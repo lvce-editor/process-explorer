@@ -54,16 +54,19 @@ export const getMenuEntries = (
       label: MenuItemLabels.DebugProcess,
     })
   }
-  if (isDebuggable || IsRendererProcess.isRendererProcess(process)) {
+  const isRenderer = IsRendererProcess.isRendererProcess(process)
+  if (isDebuggable || isRenderer) {
     menuEntries.push({
       args: [focusedIndex],
       command: 'ProcessExplorer.takeHeapSnapshot',
       flags: MenuItemFlags.None,
       id: 'takeHeapSnapshot',
-      label: MenuItemLabels.TakeHeapSnapshot,
+      label: isRenderer
+        ? MenuItemLabels.TakeRendererHeapSnapshot
+        : MenuItemLabels.TakeHeapSnapshot,
     })
   }
-  if (IsRendererProcess.isRendererProcess(process)) {
+  if (isRenderer) {
     menuEntries.push({
       args: [focusedIndex],
       command: 'ProcessExplorer.showWorkers',
