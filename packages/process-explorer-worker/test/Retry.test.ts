@@ -96,5 +96,5 @@ test('disposing during a retry waits for the connection and leaves no refresh lo
   expect(ProcessExplorerStates.get(7)).toBeUndefined()
   await jest.advanceTimersByTimeAsync(300)
   expect(update).not.toHaveBeenCalled()
-  await expect(ProcessExplorer.invoke('ProcessId.getMainProcessId')).rejects.toThrow()
+  await expect(ProcessExplorer.invoke('ProcessId.getMainProcessId')).rejects.toThrow('ProcessExplorerModule is not initialized')
 })

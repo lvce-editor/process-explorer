@@ -1,7 +1,8 @@
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
 import * as ProcessExplorerStates from '../ProcessExplorerStates/ProcessExplorerStates.ts'
 
-const applyComponentState = (currentState: ProcessExplorerState, state: ProcessExplorerState): ProcessExplorerState => {
+// The state comes from an RPC call, so it is validated at runtime.
+const applyComponentState = (currentState: ProcessExplorerState, state: ProcessExplorerState | null | undefined): ProcessExplorerState => {
   if (!state || typeof state !== 'object' || Array.isArray(state)) {
     throw new TypeError('Process Explorer state must be an object')
   }

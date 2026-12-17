@@ -1,11 +1,12 @@
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
 import * as GetUniqueIndents from '../GetUniqueIndents/GetUniqueIndents.ts'
+import * as GetVisibleProcess from '../GetVisibleProcess/GetVisibleProcess.ts'
 import * as GetVisibleProcesses from '../GetVisibleProcesses/GetVisibleProcesses.ts'
 import * as ProcessFlag from '../ProcessFlag/ProcessFlag.ts'
 
 export const toggleIndex = (state: ProcessExplorerState, index: number): ProcessExplorerState => {
   const { collapsedPids: stateCollapsedPids, processes, rootPid, uniqueIndents, visibleProcesses: stateVisibleProcesses } = state
-  const process = stateVisibleProcesses[index]
+  const process = GetVisibleProcess.getVisibleProcess(stateVisibleProcesses, index)
   if (!process || process.flags === ProcessFlag.None) {
     return state
   }

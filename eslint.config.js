@@ -49,6 +49,14 @@ export default defineConfig([
     },
   },
   {
+    // These tests run in the pinned LVCE application's test runner, whose test API has no
+    // typed Developer or ProcessExplorer namespaces, so they must use Command.execute.
+    files: ['packages/e2e/integration/src/**/*.ts'],
+    rules: {
+      'e2e/prefer-typed-api': 'off',
+    },
+  },
+  {
     // The application runtime has its own Node version in the pinned checkout.
     files: ['.github/workflows/integration.yml'],
     rules: {

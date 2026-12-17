@@ -1,5 +1,6 @@
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
 import * as ContextMenu from '../ContextMenu/ContextMenu.ts'
+import * as GetVisibleProcess from '../GetVisibleProcess/GetVisibleProcess.ts'
 import * as MenuEntryId from '../MenuEntryId/MenuEntryId.ts'
 import * as ProcessExplorerStates from '../ProcessExplorerStates/ProcessExplorerStates.ts'
 
@@ -11,7 +12,7 @@ export const handleContextMenu = async (
 ): Promise<ProcessExplorerState> => {
   const { focusedIndex, uid, visibleProcesses } = state
   const numericIndex = Number(index === undefined ? focusedIndex : index)
-  const process = visibleProcesses[numericIndex]
+  const process = GetVisibleProcess.getVisibleProcess(visibleProcesses, numericIndex)
   if (!process) {
     return state
   }

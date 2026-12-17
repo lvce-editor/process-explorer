@@ -2,11 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer-error-style'
 
-export const test: Test = async ({ Command, Developer, expect, Locator, ProcessExplorer }) => {
-  await Developer.openProcessExplorer()
+export const test: Test = async ({ Command, expect, Locator }) => {
+  await Command.execute('Developer.openProcessExplorer')
   const table = Locator('.ProcessExplorerTable')
   await expect(table).toBeVisible()
-  await ProcessExplorer.setUpdateInterval(-1)
+  await Command.execute('ProcessExplorer.setUpdateInterval', -1)
   await Command.execute('ProcessExplorer.setError', {
     code: 'ERR_PROCESS_EXPLORER_TEST',
     message: 'Process explorer connection was closed',
@@ -34,8 +34,8 @@ export const test: Test = async ({ Command, Developer, expect, Locator, ProcessE
     await expect(error).toBeHidden()
     await expect(table).toBeVisible()
   } finally {
-    await ProcessExplorer.setUpdateInterval(1000)
-    await ProcessExplorer.refresh()
+    await Command.execute('ProcessExplorer.setUpdateInterval', 1000)
+    await Command.execute('ProcessExplorer.refresh')
   }
   await expect(error).toBeHidden()
   await expect(icon).toBeHidden()

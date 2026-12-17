@@ -17,11 +17,11 @@ interface RpcWithIpc extends Rpc {
 }
 
 const removeCloseListener = (ipc: IpcWithClose, listener: () => void): void => {
-  if ('removeEventListener' in ipc && ipc.removeEventListener) {
+  if ('removeEventListener' in ipc) {
     ipc.removeEventListener('close', listener)
     return
   }
-  if ('off' in ipc && ipc.off) {
+  if ('off' in ipc) {
     ipc.off('close', listener)
   }
 }

@@ -1,6 +1,7 @@
 import { MenuItemFlags } from '@lvce-editor/constants'
 import type { MenuEntry } from '../MenuEntry/MenuEntry.ts'
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
+import * as GetVisibleProcess from '../GetVisibleProcess/GetVisibleProcess.ts'
 import * as IsDebuggable from '../IsDebuggable/IsDebuggable.ts'
 import * as IsRendererProcess from '../IsRendererProcess/IsRendererProcess.ts'
 import * as MenuEntrySeparator from '../MenuEntrySeparator/MenuEntrySeparator.ts'
@@ -26,7 +27,7 @@ const getCopyMenuEntries = (focusedIndex: number): readonly MenuEntry[] => {
 
 export const getMenuEntries = (state: ProcessExplorerState): readonly MenuEntry[] => {
   const { focusedIndex, visibleProcesses } = state
-  const process = visibleProcesses[focusedIndex]
+  const process = GetVisibleProcess.getVisibleProcess(visibleProcesses, focusedIndex)
   if (!process) {
     return []
   }

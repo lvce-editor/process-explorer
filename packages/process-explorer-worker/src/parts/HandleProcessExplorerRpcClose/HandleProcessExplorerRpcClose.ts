@@ -21,9 +21,6 @@ export const handleProcessExplorerRpcClose = async (): Promise<void> => {
   let didUpdate = false
   for (const uid of ProcessExplorerStates.getKeys()) {
     const viewletState = ProcessExplorerStates.get(uid)
-    if (!viewletState) {
-      continue
-    }
     AutoRefresh.dispose(uid)
     const { oldState, scheduledState } = viewletState
     const newState = toProcessExplorerRpcClosedState(scheduledState)

@@ -8,6 +8,7 @@ export const test: Test = async ({ ClipBoard, Command, ContextMenu, expect, Loca
   // arrange
   await ClipBoard.enableMemoryClipBoard()
   await ProcessExplorer.open()
+  // eslint-disable-next-line e2e/no-nondeterministic-values -- the marker names a real OS fixture process, so it must not match one left over from an earlier run
   const marker = `process-explorer-e2e-copy-all-${Date.now()}`
 
   try {

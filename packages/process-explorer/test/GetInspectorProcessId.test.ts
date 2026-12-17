@@ -75,5 +75,5 @@ test('returns zero when the inspector cannot be reached', async () => {
 })
 
 test('rejects when the inspector url cannot be used to construct a websocket', async () => {
-  await expect(GetInspectorProcessId.getInspectorProcessId('invalid')).rejects.toThrow()
+  await expect(GetInspectorProcessId.getInspectorProcessId('invalid')).rejects.toThrow('Invalid URL')
 })

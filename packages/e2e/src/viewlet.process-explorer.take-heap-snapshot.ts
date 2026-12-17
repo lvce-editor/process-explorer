@@ -9,6 +9,7 @@ export const skip = navigator.platform === 'Win32'
 
 export const test: Test = async ({ Command, ContextMenu, expect, Locator, ProcessExplorer }) => {
   await ProcessExplorer.open()
+  // eslint-disable-next-line e2e/no-nondeterministic-values -- the marker names a real OS fixture process, so it must not match one left over from an earlier run
   const marker = `process-explorer-e2e-heap-snapshot-${Date.now()}`
 
   try {

@@ -1,6 +1,7 @@
 import { PlatformType } from '@lvce-editor/constants'
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
 import * as AutoRefresh from '../AutoRefresh/AutoRefresh.ts'
+import * as GetVisibleProcess from '../GetVisibleProcess/GetVisibleProcess.ts'
 import * as HandleProcessExplorerRpcClose from '../HandleProcessExplorerRpcClose/HandleProcessExplorerRpcClose.ts'
 import * as ProcessExplorer from '../ProcessExplorer/ProcessExplorer.ts'
 import * as RemoteProcessExplorer from '../RemoteProcessExplorer/RemoteProcessExplorer.ts'
@@ -8,7 +9,7 @@ import * as RemoteProcessExplorer from '../RemoteProcessExplorer/RemoteProcessEx
 export const killProcess = async (state: ProcessExplorerState, index: number | undefined = undefined): Promise<ProcessExplorerState> => {
   const { focusedIndex, platform, uid, visibleProcesses } = state
   const resolvedIndex = index === undefined ? focusedIndex : index
-  const process = visibleProcesses[resolvedIndex]
+  const process = GetVisibleProcess.getVisibleProcess(visibleProcesses, resolvedIndex)
   if (!process || process.synthetic) {
     return state
   }

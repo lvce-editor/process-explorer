@@ -104,6 +104,7 @@ export const refresh = async (state: ProcessExplorerState): Promise<ProcessExplo
     }
     const visibleProcesses = GetVisibleProcesses.getVisibleProcesses(displayedProcesses, collapsedPids, rootPid)
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- callers (wrapCommand, loadContent, retry) commit the returned state
       ...state,
       displayNameCache: GetProcessDisplayNameCached.trimCache(displayNameCacheDraft),
       errorCode: '',
@@ -121,6 +122,7 @@ export const refresh = async (state: ProcessExplorerState): Promise<ProcessExplo
   } catch (error) {
     const prettyError = await PrepareError.prepareError(error)
     return {
+      // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- callers (wrapCommand, loadContent, retry) commit the returned state
       ...state,
       errorCode: GetErrorCode.getErrorCode(error, ErrorCodes.ProcessExplorerRefreshFailed),
       errorCodeFrame: prettyError.codeFrame || '',

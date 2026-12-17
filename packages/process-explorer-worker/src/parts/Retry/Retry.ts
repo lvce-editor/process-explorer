@@ -13,7 +13,9 @@ const reconnect = async (state: ProcessExplorerState): Promise<ProcessExplorerSt
   if (errorCode === ErrorCodes.ProcessExplorerRpcConnectionClosed) {
     await InitializeProcessExplorer.retireClosedConnection()
   }
+  // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- retry runs through wrapCommand, which commits the returned state
   const newState = await Refresh.refresh({ ...state, rootPid: -1 })
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the registry returns undefined once the view was disposed during the refresh
   if (ProcessExplorerStates.get(uid) && !newState.errorMessage && !newState.errorCode && !newState.message) {
     AutoRefresh.start(uid, newState.updateInterval)
   }

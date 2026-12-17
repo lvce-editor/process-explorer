@@ -47,6 +47,7 @@ export const setError = async (state: ProcessExplorerState, rawError: unknown): 
   const error = toError(rawError)
   const prettyError = await PrepareError.prepareError(error)
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- setError runs through wrapCommand, which commits the returned state
     ...state,
     errorCode: GetErrorCode.getErrorCode(error, ErrorCodes.ProcessExplorerError),
     errorCodeFrame: prettyError.codeFrame || '',
