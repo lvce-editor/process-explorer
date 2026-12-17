@@ -15,10 +15,7 @@ interface CdpMessage {
 const commandId = 1
 const timeoutMs = 5 * 60 * 1000
 
-export const takeHeapSnapshotWithCdp = (
-  webSocket: WebSocket,
-  output: WriteStream,
-): Promise<void> => {
+export const takeHeapSnapshotWithCdp = (webSocket: WebSocket, output: WriteStream): Promise<void> => {
   const { promise, reject, resolve } = Promise.withResolvers<void>()
   try {
     let settled = false

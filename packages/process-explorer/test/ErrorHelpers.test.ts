@@ -11,9 +11,7 @@ test('isDlOpenError', () => {
   })
 
   expect(IsDlOpenError.isDlOpenError(error)).toBe(true)
-  expect(
-    IsDlOpenError.isDlOpenError({ code: ErrorCodes.ERR_DLOPEN_FAILED }),
-  ).toBe(false)
+  expect(IsDlOpenError.isDlOpenError({ code: ErrorCodes.ERR_DLOPEN_FAILED })).toBe(false)
   expect(IsDlOpenError.isDlOpenError(new Error('other'))).toBe(false)
 })
 
@@ -34,9 +32,7 @@ test('isEnoentErrorWindows', () => {
       message: 'The system cannot find the path specified.',
     }),
   ).toBe(true)
-  expect(IsEnoentErrorWindows.isEnoentErrorWindows({ message: 'Other' })).toBe(
-    false,
-  )
+  expect(IsEnoentErrorWindows.isEnoentErrorWindows({ message: 'Other' })).toBe(false)
   expect(IsEnoentErrorWindows.isEnoentErrorWindows(undefined)).toBeFalsy()
 })
 

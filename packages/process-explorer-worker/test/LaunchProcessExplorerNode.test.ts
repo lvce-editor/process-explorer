@@ -25,16 +25,13 @@ jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
   },
 }))
 
-const LaunchProcessExplorerNode =
-  await import('../src/parts/LaunchProcessExplorerNode/LaunchProcessExplorerNode.ts')
+const LaunchProcessExplorerNode = await import('../src/parts/LaunchProcessExplorerNode/LaunchProcessExplorerNode.ts')
 
 test('launchProcessExplorerNode - creates a capability websocket rpc', async () => {
   const onClose = jest.fn()
   const addEventListener = jest.fn()
   const webSocket = { addEventListener }
-  const MockWebSocket = jest.fn(
-    (_url: string, _protocols: readonly string[]) => webSocket,
-  )
+  const MockWebSocket = jest.fn((_url: string, _protocols: readonly string[]) => webSocket)
   Object.defineProperty(globalThis, 'WebSocket', {
     configurable: true,
     value: MockWebSocket,
@@ -43,14 +40,8 @@ test('launchProcessExplorerNode - creates a capability websocket rpc', async () 
   const rpc = await LaunchProcessExplorerNode.launchProcessExplorerNode(onClose)
 
   expect(rpc).toBe(mockRpc)
-  expect(invoke).toHaveBeenCalledWith(
-    'WebSocketCapability.create',
-    'process-explorer',
-  )
-  expect(MockWebSocket).toHaveBeenCalledWith(
-    'ws://localhost/websocket/capability',
-    ['lvce-rpc', 'lvce-capability.token'],
-  )
+  expect(invoke).toHaveBeenCalledWith('WebSocketCapability.create', 'process-explorer')
+  expect(MockWebSocket).toHaveBeenCalledWith('ws://localhost/websocket/capability', ['lvce-rpc', 'lvce-capability.token'])
   expect(addEventListener).toHaveBeenCalledWith('close', onClose)
   expect(create).toHaveBeenCalledWith({
     commandMap: {},
@@ -59,13 +50,9 @@ test('launchProcessExplorerNode - creates a capability websocket rpc', async () 
 })
 
 test('launchProcessExplorerNode - falls back when an older renderer has no capability module', async () => {
-  invoke.mockRejectedValueOnce(
-    new Error('module WebSocketCapability not found'),
-  )
+  invoke.mockRejectedValueOnce(new Error('module WebSocketCapability not found'))
 
-  const rpc = await LaunchProcessExplorerNode.launchProcessExplorerNode(
-    jest.fn(),
-  )
+  const rpc = await LaunchProcessExplorerNode.launchProcessExplorerNode(jest.fn())
 
   expect(rpc).toBe(mockRpc)
   expect(createLazy).toHaveBeenCalledWith({

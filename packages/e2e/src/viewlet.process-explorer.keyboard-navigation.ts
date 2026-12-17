@@ -4,14 +4,10 @@ export const name = 'viewlet.process-explorer.keyboard-navigation'
 
 const defaultUpdateInterval = 1000
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  ProcessExplorer,
-}) => {
+export const test: Test = async ({ Command, expect, Locator, ProcessExplorer }) => {
   // arrange
   await ProcessExplorer.open()
+  // eslint-disable-next-line e2e/prefer-typed-api -- the runtime test API (@lvce-editor/server 0.128.9) has no ProcessExplorer.setUpdateInterval
   await Command.execute('ProcessExplorer.setUpdateInterval', -1)
   const table = Locator('.ProcessExplorerTable')
   await expect(table).toBeVisible()
@@ -29,9 +25,7 @@ export const test: Test = async ({
     await ProcessExplorer.focusNext()
 
     // assert
-    const focusedSecondRow = Locator(
-      '.ProcessExplorerRowFocused[data-index="1"]',
-    )
+    const focusedSecondRow = Locator('.ProcessExplorerRowFocused[data-index="1"]')
     await expect(focusedSecondRow).toBeVisible()
     await expect(focusedSecondRow).toBeFocused()
 
@@ -39,9 +33,7 @@ export const test: Test = async ({
     await ProcessExplorer.focusPrevious()
 
     // assert
-    const focusedFirstRow = Locator(
-      '.ProcessExplorerRowFocused[data-index="0"]',
-    )
+    const focusedFirstRow = Locator('.ProcessExplorerRowFocused[data-index="0"]')
     await expect(focusedFirstRow).toBeVisible()
     await expect(focusedFirstRow).toBeFocused()
 
@@ -59,9 +51,7 @@ export const test: Test = async ({
     await expect(focusedFirstRow).toBeVisible()
     await expect(focusedFirstRow).toBeFocused()
   } finally {
-    await Command.execute(
-      'ProcessExplorer.setUpdateInterval',
-      defaultUpdateInterval,
-    )
+    // eslint-disable-next-line e2e/prefer-typed-api -- the runtime test API (@lvce-editor/server 0.128.9) has no ProcessExplorer.setUpdateInterval
+    await Command.execute('ProcessExplorer.setUpdateInterval', defaultUpdateInterval)
   }
 }

@@ -93,11 +93,7 @@ test('handleArrowLeft - no parent', () => {
     focusedIndex: 0,
     processes: singleProcess,
     rootPid: 1,
-    visibleProcesses: GetVisibleProcesses.getVisibleProcesses(
-      singleProcess,
-      [],
-      1,
-    ),
+    visibleProcesses: GetVisibleProcesses.getVisibleProcesses(singleProcess, [], 1),
   }
 
   expect(HandleArrowLeft.handleArrowLeft(state)).toBe(state)

@@ -3,10 +3,7 @@ import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplor
 import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 import { getCss } from '../GetCss/GetCss.ts'
 
-export const renderCss = (
-  oldState: ProcessExplorerState,
-  newState: ProcessExplorerState,
-): RenderCommand => {
+export const renderCss = (oldState: ProcessExplorerState, newState: ProcessExplorerState): RenderCommand => {
   const css = getCss(newState.uniqueIndents)
   return [ViewletCommand.SetCss, newState.uid, css]
 }

@@ -74,11 +74,7 @@ test('listen - uses browser event listeners when available', () => {
 
   HandleRpcClose.listen(createRpc(ipc))
 
-  expect(ipc.addEventListener).toHaveBeenCalledWith(
-    'close',
-    expect.any(Function),
-    { once: true },
-  )
+  expect(ipc.addEventListener).toHaveBeenCalledWith('close', expect.any(Function), { once: true })
 })
 
 test('listen - removes the browser close listener when it fires', async () => {

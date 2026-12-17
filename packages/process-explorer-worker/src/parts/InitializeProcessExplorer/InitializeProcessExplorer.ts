@@ -56,10 +56,7 @@ const initializeRemoteProcessExplorer = async (): Promise<void> => {
     return
   }
   try {
-    const remoteRpc =
-      await LaunchProcessExplorerNode.launchProcessExplorerNode(
-        handleRemoteClose,
-      )
+    const remoteRpc = await LaunchProcessExplorerNode.launchProcessExplorerNode(handleRemoteClose)
     RemoteProcessExplorer.set(remoteRpc)
     state.remoteInitialized = true
   } catch {
@@ -67,9 +64,7 @@ const initializeRemoteProcessExplorer = async (): Promise<void> => {
   }
 }
 
-export const initializeProcessExplorer = async (
-  platform: number,
-): Promise<void> => {
+export const initializeProcessExplorer = async (platform: number): Promise<void> => {
   const { initializedPlatform } = state
   if (initializedPlatform === platform) {
     if (platform === PlatformType.Electron) {
@@ -78,8 +73,7 @@ export const initializeProcessExplorer = async (
     return
   }
   if (platform === PlatformType.Electron) {
-    const { mainProcessRpc, processExplorerRpc } =
-      await LaunchProcessExplorerElectron.launchProcessExplorerElectron()
+    const { mainProcessRpc, processExplorerRpc } = await LaunchProcessExplorerElectron.launchProcessExplorerElectron()
     MainProcess.set(mainProcessRpc)
     ProcessExplorerModule.set(processExplorerRpc)
     state.initializedPlatform = platform
@@ -125,15 +119,8 @@ export const dispose = async (): Promise<void> => {
   state.initializedPlatform = 0
   state.remoteInitialized = false
   if (initializedPlatform === PlatformType.Electron) {
-    await Promise.all([
-      MainProcess.dispose(),
-      ProcessExplorerModule.dispose(),
-      RemoteProcessExplorer.dispose(),
-    ])
+    await Promise.all([MainProcess.dispose(), ProcessExplorerModule.dispose(), RemoteProcessExplorer.dispose()])
     return
   }
-  await Promise.all([
-    ProcessExplorerModule.dispose(),
-    RemoteProcessExplorer.dispose(),
-  ])
+  await Promise.all([ProcessExplorerModule.dispose(), RemoteProcessExplorer.dispose()])
 }

@@ -7,13 +7,7 @@ type StyleTestApi = Pick<TestApi, 'Command' | 'expect' | 'Locator'> & {
   tabForward: () => Promise<void>
 }
 
-export const test = async ({
-  Command,
-  expect,
-  Locator,
-  tabBackward,
-  tabForward,
-}: StyleTestApi): Promise<void> => {
+export const test = async ({ Command, expect, Locator, tabBackward, tabForward }: StyleTestApi): Promise<void> => {
   await Command.execute('Developer.openProcessExplorer')
   await Command.execute('ProcessExplorer.setUpdateInterval', -1)
   const table = Locator('.ProcessExplorerTable')
@@ -29,9 +23,7 @@ export const test = async ({
     await expect(firstRow).toBeFocused()
     await expect(firstRow).toHaveCSS('outline-style', 'none')
     await expect(firstRow).toHaveAttribute('tabindex', '0')
-    await expect(firstRow).toHaveClass(
-      'ProcessExplorerRow ProcessExplorerRowFocused',
-    )
+    await expect(firstRow).toHaveClass('ProcessExplorerRow ProcessExplorerRowFocused')
     await expect(firstRow).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
     await expect(firstRow).toHaveAttribute('role', 'row')
 
@@ -40,9 +32,7 @@ export const test = async ({
     await expect(secondRow).toHaveCSS('outline-style', 'none')
     await expect(secondRow).toHaveAttribute('tabindex', '0')
     await expect(firstRow).toHaveAttribute('tabindex', '-1')
-    await expect(secondRow).toHaveClass(
-      'ProcessExplorerRow ProcessExplorerRowFocused',
-    )
+    await expect(secondRow).toHaveClass('ProcessExplorerRow ProcessExplorerRowFocused')
 
     await Command.execute('ProcessExplorer.focusPrevious')
     await expect(firstRow).toBeFocused()

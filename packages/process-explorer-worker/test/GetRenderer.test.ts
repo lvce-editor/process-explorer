@@ -9,18 +9,10 @@ import * as RenderItems from '../src/parts/RenderItems/RenderItems.ts'
 
 test('getRenderer', () => {
   expect(GetRenderer.getRenderer(DiffType.RenderCss)).toBe(renderCss)
-  expect(GetRenderer.getRenderer(DiffType.RenderFocus)).toBe(
-    RenderFocus.renderFocus,
-  )
-  expect(GetRenderer.getRenderer(DiffType.RenderFocusContext)).toBe(
-    RenderFocusContext.renderFocusContext,
-  )
-  expect(GetRenderer.getRenderer(DiffType.RenderIncremental)).toBe(
-    renderIncremental,
-  )
-  expect(GetRenderer.getRenderer(DiffType.RenderItems)).toBe(
-    RenderItems.renderItems,
-  )
+  expect(GetRenderer.getRenderer(DiffType.RenderFocus)).toBe(RenderFocus.renderFocus)
+  expect(GetRenderer.getRenderer(DiffType.RenderFocusContext)).toBe(RenderFocusContext.renderFocusContext)
+  expect(GetRenderer.getRenderer(DiffType.RenderIncremental)).toBe(renderIncremental)
+  expect(GetRenderer.getRenderer(DiffType.RenderItems)).toBe(RenderItems.renderItems)
 })
 
 test('getRenderer - unknown renderer', () => {

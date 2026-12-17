@@ -1,11 +1,12 @@
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
 import * as FocusIndex from '../FocusIndex/FocusIndex.ts'
+import * as GetVisibleProcess from '../GetVisibleProcess/GetVisibleProcess.ts'
 import * as ProcessFlag from '../ProcessFlag/ProcessFlag.ts'
 import * as ToggleIndex from '../ToggleIndex/ToggleIndex.ts'
 
 const getParentIndex = (state: ProcessExplorerState): number => {
   const { focusedIndex, visibleProcesses } = state
-  const process = visibleProcesses[focusedIndex]
+  const process = GetVisibleProcess.getVisibleProcess(visibleProcesses, focusedIndex)
   if (!process) {
     return -1
   }
@@ -18,11 +19,9 @@ const getParentIndex = (state: ProcessExplorerState): number => {
   return -1
 }
 
-export const handleArrowLeft = (
-  state: ProcessExplorerState,
-): ProcessExplorerState => {
+export const handleArrowLeft = (state: ProcessExplorerState): ProcessExplorerState => {
   const { focusedIndex, visibleProcesses } = state
-  const process = visibleProcesses[focusedIndex]
+  const process = GetVisibleProcess.getVisibleProcess(visibleProcesses, focusedIndex)
   if (!process) {
     return state
   }

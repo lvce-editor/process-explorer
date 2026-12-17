@@ -43,11 +43,7 @@ test('renderIncremental - returns patches for changed processes', () => {
 })
 
 test('renderIncremental - returns patches for focused row change', () => {
-  const visibleProcesses = GetVisibleProcesses.getVisibleProcesses(
-    processes,
-    [],
-    1,
-  )
+  const visibleProcesses = GetVisibleProcesses.getVisibleProcesses(processes, [], 1)
   const oldState = {
     ...createDefaultState(),
     focusedIndex: 0,
@@ -66,7 +62,5 @@ test('renderIncremental - returns patches for focused row change', () => {
     navigations: expect.any(Array),
     type: 18,
   })
-  expect(JSON.stringify(result[2])).toContain(
-    'ProcessExplorerRow ProcessExplorerRowFocused',
-  )
+  expect(JSON.stringify(result[2])).toContain('ProcessExplorerRow ProcessExplorerRowFocused')
 })

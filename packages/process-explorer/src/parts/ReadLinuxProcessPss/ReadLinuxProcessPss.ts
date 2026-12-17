@@ -6,10 +6,7 @@ const processDirectory = '/proc'
 
 export const readLinuxProcessPss = (pid: number): number | undefined => {
   try {
-    const content = readFileSync(
-      join(processDirectory, String(pid), 'smaps_rollup'),
-      'utf8',
-    )
+    const content = readFileSync(join(processDirectory, String(pid), 'smaps_rollup'), 'utf8')
     return ParseLinuxProcessPss.parseLinuxProcessPss(content)
   } catch {
     return undefined

@@ -90,9 +90,7 @@ test('handleContextMenu - invalid index', async () => {
     ...createDefaultState(),
     visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [], 1),
   }
-  await expect(
-    HandleContextMenu.handleContextMenu(state, 99, 10, 20),
-  ).resolves.toBe(state)
+  await expect(HandleContextMenu.handleContextMenu(state, 99, 10, 20)).resolves.toBe(state)
   expect(mockRpc.invocations).toEqual([])
 })
 

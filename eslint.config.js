@@ -36,9 +36,7 @@ export default defineConfig([
     },
   },
   {
-    files: [
-      'packages/process-explorer-worker/src/parts/LaunchProcessExplorerNode/LaunchProcessExplorerNode.ts',
-    ],
+    files: ['packages/process-explorer-worker/src/parts/LaunchProcessExplorerNode/LaunchProcessExplorerNode.ts'],
     rules: {
       'virtual-dom/no-object-attribute-values': 'off',
     },
@@ -48,6 +46,14 @@ export default defineConfig([
     rules: {
       'virtual-dom/no-object-attribute-values': 'off',
       'virtual-dom/prefer-merge-class-names': 'off',
+    },
+  },
+  {
+    // These tests run in the pinned LVCE application's test runner, whose test API has no
+    // typed Developer or ProcessExplorer namespaces, so they must use Command.execute.
+    files: ['packages/e2e/integration/src/**/*.ts'],
+    rules: {
+      'e2e/prefer-typed-api': 'off',
     },
   },
   {

@@ -34,24 +34,17 @@ test('gets the current virtual DOM from the component state', () => {
   const state = { ...createDefaultState(), initial: false, uid }
   ProcessExplorerStates.set(uid, state, state)
 
-  expect(commandMap['ProcessExplorer.getComponentDom'](uid)).toContainEqual(
-    expect.objectContaining({ className: 'Viewlet ProcessExplorer' }),
-  )
+  expect(commandMap['ProcessExplorer.getComponentDom'](uid)).toContainEqual(expect.objectContaining({ className: 'Viewlet ProcessExplorer' }))
 })
 
-test.each([null, [], 'invalid', 42])(
-  'rejects invalid live component state %p without changing the state',
-  async (invalidState) => {
-    const state = createDefaultState()
-    const { uid } = state
-    ProcessExplorerStates.set(uid, state, state)
+test.each([null, [], 'invalid', 42])('rejects invalid live component state %p without changing the state', async (invalidState) => {
+  const state = createDefaultState()
+  const { uid } = state
+  ProcessExplorerStates.set(uid, state, state)
 
-    await expect(
-      commandMap['ProcessExplorer.setComponentState'](uid, invalidState),
-    ).rejects.toThrow('Process Explorer state must be an object')
-    expect(commandMap['ProcessExplorer.getComponentState'](uid)).toBe(state)
-  },
-)
+  await expect(commandMap['ProcessExplorer.setComponentState'](uid, invalidState)).rejects.toThrow('Process Explorer state must be an object')
+  expect(commandMap['ProcessExplorer.getComponentState'](uid)).toBe(state)
+})
 
 test('rejects changing the component uid without changing either component', async () => {
   const state = createDefaultState()
@@ -60,11 +53,7 @@ test('rejects changing the component uid without changing either component', asy
   ProcessExplorerStates.set(uid, state, state)
   ProcessExplorerStates.set(otherState.uid, otherState, otherState)
 
-  await expect(
-    commandMap['ProcessExplorer.setComponentState'](uid, otherState),
-  ).rejects.toThrow('Process Explorer state uid must remain 1')
+  await expect(commandMap['ProcessExplorer.setComponentState'](uid, otherState)).rejects.toThrow('Process Explorer state uid must remain 1')
   expect(commandMap['ProcessExplorer.getComponentState'](uid)).toBe(state)
-  expect(commandMap['ProcessExplorer.getComponentState'](otherState.uid)).toBe(
-    otherState,
-  )
+  expect(commandMap['ProcessExplorer.getComponentState'](otherState.uid)).toBe(otherState)
 })

@@ -1,9 +1,5 @@
 import { ViewletCommand } from '@lvce-editor/constants'
-import {
-  mergeClassNames,
-  text,
-  VirtualDomElements,
-} from '@lvce-editor/virtual-dom-worker'
+import { mergeClassNames, text, VirtualDomElements } from '@lvce-editor/virtual-dom-worker'
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
 import type { VirtualDomNode } from '../VirtualDomNode/VirtualDomNode.ts'
 import type { VisibleProcess } from '../VisibleProcess/VisibleProcess.ts'
@@ -58,23 +54,13 @@ const messageNode: VirtualDomNode = {
 
 const errorIconNode: VirtualDomNode = {
   childCount: 0,
-  className: mergeClassNames(
-    ClassNames.ErrorIcon,
-    ClassNames.MaskIcon,
-    ClassNames.MaskIconError,
-  ),
+  className: mergeClassNames(ClassNames.ErrorIcon, ClassNames.MaskIcon, ClassNames.MaskIconError),
   type: VirtualDomElements.Div,
 }
 
-const rowFocusedClassName = mergeClassNames(
-  ClassNames.Row,
-  ClassNames.RowFocused,
-)
+const rowFocusedClassName = mergeClassNames(ClassNames.Row, ClassNames.RowFocused)
 
-const wideNameHeaderCellClassName = mergeClassNames(
-  ClassNames.HeaderCell,
-  ClassNames.NameHeaderCellWide,
-)
+const wideNameHeaderCellClassName = mergeClassNames(ClassNames.HeaderCell, ClassNames.NameHeaderCellWide)
 
 const getRowClassName = (focused: boolean): string => {
   if (focused) {
@@ -94,11 +80,7 @@ const getAriaExpanded = (process: VisibleProcess): boolean | undefined => {
   }
 }
 
-const getCellDom = (
-  className: string,
-  value: string,
-  index: number,
-): readonly VirtualDomNode[] => {
+const getCellDom = (className: string, value: string, index: number): readonly VirtualDomNode[] => {
   return [
     {
       childCount: 1,
@@ -113,18 +95,14 @@ const getCellDom = (
   ]
 }
 
-const shouldUseWideNameColumn = (
-  visibleProcesses: readonly VisibleProcess[],
-): boolean => {
+const shouldUseWideNameColumn = (visibleProcesses: readonly VisibleProcess[]): boolean => {
   return visibleProcesses.some((process) => {
     const name = process.name.toLowerCase()
     return name.includes('webcontentsview') || name.includes('webcontents-view')
   })
 }
 
-const getHeaderDom = (
-  visibleProcesses: readonly VisibleProcess[],
-): readonly VirtualDomNode[] => {
+const getHeaderDom = (visibleProcesses: readonly VisibleProcess[]): readonly VirtualDomNode[] => {
   const useWideNameColumn = shouldUseWideNameColumn(visibleProcesses)
   return [
     tableHeadNode,
@@ -142,11 +120,7 @@ const getHeaderDom = (
   ]
 }
 
-const getRowDom = (
-  process: VisibleProcess,
-  index: number,
-  focused: boolean,
-): readonly VirtualDomNode[] => {
+const getRowDom = (process: VisibleProcess, index: number, focused: boolean): readonly VirtualDomNode[] => {
   return [
     {
       ariaExpanded: getAriaExpanded(process),
@@ -160,25 +134,9 @@ const getRowDom = (
       title: process.cmd,
       type: VirtualDomElements.Tr,
     },
-    ...getCellDom(
-      mergeClassNames(
-        ClassNames.Cell,
-        ClassNames.NameCell,
-        `ProcessExplorerIndent-${process.depth}`,
-      ),
-      process.name,
-      index,
-    ),
-    ...getCellDom(
-      ClassNames.Cell,
-      process.synthetic ? '' : String(process.pid),
-      index,
-    ),
-    ...getCellDom(
-      ClassNames.Cell,
-      process.synthetic ? '' : FormatMemory.formatMemory(process.memory),
-      index,
-    ),
+    ...getCellDom(mergeClassNames(ClassNames.Cell, ClassNames.NameCell, `ProcessExplorerIndent-${process.depth}`), process.name, index),
+    ...getCellDom(ClassNames.Cell, process.synthetic ? '' : String(process.pid), index),
+    ...getCellDom(ClassNames.Cell, process.synthetic ? '' : FormatMemory.formatMemory(process.memory), index),
   ]
 }
 
@@ -191,16 +149,11 @@ const getBodyDom = (state: ProcessExplorerState): readonly VirtualDomNode[] => {
       role: AriaRoles.RowGroup,
       type: VirtualDomElements.TBody,
     },
-    ...visibleProcesses.flatMap((process, index) =>
-      getRowDom(process, index, index === focusedIndex),
-    ),
+    ...visibleProcesses.flatMap((process, index) => getRowDom(process, index, index === focusedIndex)),
   ]
 }
 
-const getErrorSectionDom = (
-  value: string,
-  type: number,
-): readonly VirtualDomNode[] => {
+const getErrorSectionDom = (value: string, type: number): readonly VirtualDomNode[] => {
   if (!value) {
     return []
   }
@@ -222,22 +175,13 @@ const getMessageDom = (message: string): readonly VirtualDomNode[] => {
   return [processExplorer, messageNode, text(message)]
 }
 
-const getErrorDom = (
-  state: ProcessExplorerState,
-): readonly VirtualDomNode[] => {
+const getErrorDom = (state: ProcessExplorerState): readonly VirtualDomNode[] => {
   const { errorCode, errorCodeFrame, errorMessage, errorStack } = state
   const errorCodeDom = getErrorSectionDom(errorCode, VirtualDomElements.Div)
   const messageDom = getErrorSectionDom(errorMessage, VirtualDomElements.Div)
-  const codeFrameDom = getErrorSectionDom(
-    errorCodeFrame,
-    VirtualDomElements.Pre,
-  )
+  const codeFrameDom = getErrorSectionDom(errorCodeFrame, VirtualDomElements.Pre)
   const stackDom = getErrorSectionDom(errorStack, VirtualDomElements.Pre)
-  const childCount =
-    errorCodeDom.length / 2 +
-    messageDom.length / 2 +
-    codeFrameDom.length / 2 +
-    stackDom.length / 2
+  const childCount = errorCodeDom.length / 2 + messageDom.length / 2 + codeFrameDom.length / 2 + stackDom.length / 2
   return [
     processExplorer,
     {
@@ -255,9 +199,7 @@ const getErrorDom = (
   ]
 }
 
-const getTableDom = (
-  state: ProcessExplorerState,
-): readonly VirtualDomNode[] => {
+const getTableDom = (state: ProcessExplorerState): readonly VirtualDomNode[] => {
   const { visibleProcesses } = state
   return [
     processExplorer,
@@ -281,9 +223,7 @@ const getTableDom = (
   ]
 }
 
-export const getDom = (
-  state: ProcessExplorerState,
-): readonly VirtualDomNode[] => {
+export const getDom = (state: ProcessExplorerState): readonly VirtualDomNode[] => {
   const { initial, message } = state
   if (initial) {
     return []
@@ -297,9 +237,6 @@ export const getDom = (
   return getTableDom(state)
 }
 
-export const renderItems = (
-  oldState: ProcessExplorerState,
-  newState: ProcessExplorerState,
-): readonly [string, number, readonly VirtualDomNode[]] => {
+export const renderItems = (oldState: ProcessExplorerState, newState: ProcessExplorerState): readonly [string, number, readonly VirtualDomNode[]] => {
   return [ViewletCommand.SetDom2, newState.uid, getDom(newState)]
 }

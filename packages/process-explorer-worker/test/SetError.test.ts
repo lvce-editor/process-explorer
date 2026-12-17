@@ -8,9 +8,7 @@ interface DisposableMockRpc {
   [Symbol.dispose](): void
 }
 
-const registerErrorWorkerMock = (
-  commandMap: Record<string, unknown>,
-): DisposableMockRpc => {
+const registerErrorWorkerMock = (commandMap: Record<string, unknown>): DisposableMockRpc => {
   ErrorWorker.set(createMockRpc({ commandMap }))
   return {
     [Symbol.dispose](): void {
@@ -121,10 +119,7 @@ test('setError - uses the original message when pretty formatting omits it', asy
     'Errors.prepare': () => ({ codeFrame: '', message: '', stack: '' }),
   })
 
-  const result = await SetError.setError(
-    createDefaultState(),
-    new Error('Original failure'),
-  )
+  const result = await SetError.setError(createDefaultState(), new Error('Original failure'))
 
   expect(result.errorMessage).toBe('Original failure')
 })

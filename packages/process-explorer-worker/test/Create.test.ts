@@ -22,16 +22,7 @@ test('create', () => {
 
 test('create - defaults and include frontend memory usage', () => {
   ProcessExplorerStates.clear()
-  const state = create(
-    8,
-    '',
-    1,
-    2,
-    300,
-    400,
-    { includeFrontendMemoryUsage: true },
-    5,
-  )
+  const state = create(8, '', 1, 2, 300, 400, { includeFrontendMemoryUsage: true }, 5)
   expect(state).toMatchObject({
     assetDir: '',
     includeFrontendMemoryUsage: true,
@@ -43,30 +34,12 @@ test('create - defaults and include frontend memory usage', () => {
 
 test('create - update interval', () => {
   ProcessExplorerStates.clear()
-  const { updateInterval } = create(
-    10,
-    '',
-    1,
-    2,
-    300,
-    400,
-    { updateInterval: -1 },
-    5,
-  )
+  const { updateInterval } = create(10, '', 1, 2, 300, 400, { updateInterval: -1 }, 5)
   expect(updateInterval).toBe(-1)
 })
 
 test('create - missing args', () => {
   ProcessExplorerStates.clear()
-  const { includeFrontendMemoryUsage } = create(
-    9,
-    '',
-    1,
-    2,
-    300,
-    400,
-    undefined,
-    5,
-  )
+  const { includeFrontendMemoryUsage } = create(9, '', 1, 2, 300, 400, undefined, 5)
   expect(includeFrontendMemoryUsage).toBe(false)
 })

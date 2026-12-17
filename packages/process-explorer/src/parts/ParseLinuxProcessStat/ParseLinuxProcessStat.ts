@@ -16,10 +16,7 @@ export const parseLinuxProcessStat = (content: string): LinuxProcessStat => {
   let ppid = 0
   let residentPages = 0
   while (fieldIndex <= 24) {
-    const field = ReadLinuxProcessStatField.readLinuxProcessStatField(
-      content,
-      startIndex,
-    )
+    const field = ReadLinuxProcessStatField.readLinuxProcessStatField(content, startIndex)
     if (fieldIndex === 4) {
       ppid = field.value
     } else if (fieldIndex === 24) {
@@ -28,11 +25,7 @@ export const parseLinuxProcessStat = (content: string): LinuxProcessStat => {
     fieldIndex++
     startIndex = field.endIndex + 1
   }
-  if (
-    !Number.isFinite(pid) ||
-    !Number.isFinite(ppid) ||
-    !Number.isFinite(residentPages)
-  ) {
+  if (!Number.isFinite(pid) || !Number.isFinite(ppid) || !Number.isFinite(residentPages)) {
     throw new TypeError('Invalid process stat')
   }
   return {

@@ -59,28 +59,15 @@ test('render2', async () => {
   ProcessExplorerStates.clear()
   const uid = 1
   const oldState = createDefaultState()
-  const visibleProcesses = GetVisibleProcesses.getVisibleProcesses(
-    processes,
-    [],
-    1,
-  )
+  const visibleProcesses = GetVisibleProcesses.getVisibleProcesses(processes, [], 1)
   const newState = {
     ...oldState,
-    uniqueIndents: GetUniqueIndents.getUniqueIndents(
-      visibleProcesses,
-      oldState.uniqueIndents,
-    ),
+    uniqueIndents: GetUniqueIndents.getUniqueIndents(visibleProcesses, oldState.uniqueIndents),
     visibleProcesses,
   }
   ProcessExplorerStates.set(uid, oldState, newState)
-  expect(Diff2.diff2(uid)).toEqual([
-    DiffType.RenderIncremental,
-    DiffType.RenderCss,
-  ])
-  const commands = await Render2.render2(uid, [
-    DiffType.RenderIncremental,
-    DiffType.RenderCss,
-  ])
+  expect(Diff2.diff2(uid)).toEqual([DiffType.RenderIncremental, DiffType.RenderCss])
+  const commands = await Render2.render2(uid, [DiffType.RenderIncremental, DiffType.RenderCss])
   expect(commands[0][0]).toBe(ViewletCommand.SetPatches)
   expect(commands[1][0]).toBe(ViewletCommand.SetCss)
   expect(ProcessExplorerStates.get(uid).oldState).toBe(newState)

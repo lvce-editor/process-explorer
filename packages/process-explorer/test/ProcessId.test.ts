@@ -1,30 +1,16 @@
 import type { IProcessInfo } from '@vscode/windows-process-tree'
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
 
-type ExecFileCallback = (
-  error: Error | null,
-  result?: { readonly stdout: string },
-) => void
+type ExecFileCallback = (error: Error | null, result?: { readonly stdout: string }) => void
 
-const execFile =
-  jest.fn<
-    (
-      command: string,
-      args: readonly string[],
-      callback: ExecFileCallback,
-    ) => void
-  >()
+const execFile = jest.fn<(command: string, args: readonly string[], callback: ExecFileCallback) => void>()
 
-const getProcessList =
-  jest.fn<(pid: number, flags: number) => Promise<IProcessInfo[] | undefined>>()
+const getProcessList = jest.fn<(pid: number, flags: number) => Promise<IProcessInfo[] | undefined>>()
 
 jest.unstable_mockModule('node:child_process', () => ({
   execFile,
 }))
-jest.unstable_mockModule(
-  '../src/parts/GetWindowsProcessList/GetWindowsProcessList.ts',
-  () => ({ getProcessList }),
-)
+jest.unstable_mockModule('../src/parts/GetWindowsProcessList/GetWindowsProcessList.ts', () => ({ getProcessList }))
 
 const ProcessId = await import('../src/parts/ProcessId/ProcessId.ts')
 const { platform: originalPlatform } = process
@@ -70,17 +56,12 @@ test('getMainProcessId - remote falls back to parent process id when lookup fail
   ).toBe(process.ppid)
 })
 
-test.each(['', '0', '-1', 'not-a-pid', 'Infinity'])(
-  'getMainProcessId - remote falls back when parent lookup returns %j',
-  async (stdout) => {
-    execFile.mockImplementation((_command, _args, callback) => {
-      callback(null, { stdout })
-    })
-    expect(
-      await ProcessId.getMainProcessId({ includeElectronData: false }),
-    ).toBe(process.ppid)
-  },
-)
+test.each(['', '0', '-1', 'not-a-pid', 'Infinity'])('getMainProcessId - remote falls back when parent lookup returns %j', async (stdout) => {
+  execFile.mockImplementation((_command, _args, callback) => {
+    callback(null, { stdout })
+  })
+  expect(await ProcessId.getMainProcessId({ includeElectronData: false })).toBe(process.ppid)
+})
 
 test('getMainProcessId - remote uses its own root instead of the local parent', async () => {
   const remoteRootPid = process.ppid + 100
@@ -93,11 +74,7 @@ test('getMainProcessId - remote uses its own root instead of the local parent', 
       includeElectronData: false,
     }),
   ).toBe(remoteRootPid)
-  expect(execFile).toHaveBeenCalledWith(
-    'ps',
-    ['-o', 'ppid=', '-p', '42'],
-    expect.any(Function),
-  )
+  expect(execFile).toHaveBeenCalledWith('ps', ['-o', 'ppid=', '-p', '42'], expect.any(Function))
 })
 
 test('getMainProcessId - Windows remote gets its root from the process tree', async () => {
@@ -121,17 +98,14 @@ test.each([
     description: 'missing parent PID',
     processes: [{ name: 'node.exe', pid: 42, ppid: 0 }],
   },
-])(
-  'getMainProcessId - Windows remote falls back for $description',
-  async ({ processes }) => {
-    setPlatform('win32')
-    getProcessList.mockResolvedValue(processes)
+])('getMainProcessId - Windows remote falls back for $description', async ({ processes }) => {
+  setPlatform('win32')
+  getProcessList.mockResolvedValue(processes)
 
-    await expect(
-      ProcessId.getMainProcessId({
-        childProcessId: 42,
-        includeElectronData: false,
-      }),
-    ).resolves.toBe(process.ppid)
-  },
-)
+  await expect(
+    ProcessId.getMainProcessId({
+      childProcessId: 42,
+      includeElectronData: false,
+    }),
+  ).resolves.toBe(process.ppid)
+})

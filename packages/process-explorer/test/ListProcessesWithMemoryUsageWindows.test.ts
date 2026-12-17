@@ -14,20 +14,8 @@ jest.unstable_mockModule('../src/parts/CreatePidMap/CreatePidMap.ts', () => ({
   createPidMap,
 }))
 
-const getProcessList =
-  jest.fn<
-    (
-      pid: number,
-      callback: (list: IProcessCpuInfo[] | undefined) => void,
-    ) => void
-  >()
-const getProcessCpuUsage =
-  jest.fn<
-    (
-      list: IProcessCpuInfo[],
-      callback: (list: IProcessCpuInfo[]) => void,
-    ) => void
-  >()
+const getProcessList = jest.fn<(pid: number, callback: (list: IProcessCpuInfo[] | undefined) => void) => void>()
+const getProcessCpuUsage = jest.fn<(list: IProcessCpuInfo[], callback: (list: IProcessCpuInfo[]) => void) => void>()
 
 jest.unstable_mockModule(
   '@vscode/windows-process-tree',
@@ -44,10 +32,8 @@ jest.unstable_mockModule(
   { virtual: true },
 )
 
-const ListProcessesWithMemoryUsage =
-  await import('../src/parts/ListProcessesWithMemoryUsageWindows/ListProcessesWithMemoryUsageWindows.js')
-const ListProcessesWithMemoryUsageEntryPoint =
-  await import('../src/parts/ListProcessesWithMemoryUsage/ListProcessesWithMemoryUsage.ts')
+const ListProcessesWithMemoryUsage = await import('../src/parts/ListProcessesWithMemoryUsageWindows/ListProcessesWithMemoryUsageWindows.js')
+const ListProcessesWithMemoryUsageEntryPoint = await import('../src/parts/ListProcessesWithMemoryUsage/ListProcessesWithMemoryUsage.ts')
 
 test('entry point delegates with explicit and default options on Windows', async () => {
   if (process.platform !== 'win32') {
@@ -70,17 +56,10 @@ test('entry point delegates with explicit and default options on Windows', async
     callback(list)
   })
 
-  await expect(
-    ListProcessesWithMemoryUsageEntryPoint.listProcessesWithMemoryUsage(
-      123,
-      false,
-    ),
-  ).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsageEntryPoint.listProcessesWithMemoryUsage(123, false)).resolves.toEqual([
     { cmd: 'node', memory: 1, name: 'node', pid: 123, ppid: 0 },
   ])
-  await expect(
-    ListProcessesWithMemoryUsageEntryPoint.listProcessesWithMemoryUsage(123),
-  ).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsageEntryPoint.listProcessesWithMemoryUsage(123)).resolves.toEqual([
     { cmd: 'node', memory: 1, name: 'node', pid: 123, ppid: 0 },
   ])
 })
@@ -89,8 +68,7 @@ test('listProcessesWithMemoryUsage', async () => {
   getProcessList.mockImplementation((rootPid, callback) => {
     callback([
       {
-        commandLine:
-          'C:\\Users\\test-user\\Documents\\app\\packages\\main-process\\node_modules\\electron\\dist\\electron.exe .',
+        commandLine: 'C:\\Users\\test-user\\Documents\\app\\packages\\main-process\\node_modules\\electron\\dist\\electron.exe .',
         cpu: 0.19305019305019305,
         memory: 95_653_888,
         name: 'electron.exe',
@@ -147,8 +125,7 @@ test('listProcessesWithMemoryUsage', async () => {
   getProcessCpuUsage.mockImplementation((list, callback) => {
     callback([
       {
-        commandLine:
-          'C:\\Users\\test-user\\Documents\\app\\packages\\main-process\\node_modules\\electron\\dist\\electron.exe .',
+        commandLine: 'C:\\Users\\test-user\\Documents\\app\\packages\\main-process\\node_modules\\electron\\dist\\electron.exe .',
         cpu: 0.19305019305019305,
         memory: 95_653_888,
         name: 'electron.exe',
@@ -335,7 +312,5 @@ test('listProcessesWithMemoryUsage - error - rootPid not found', async () => {
     ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
       rootPid: 25_666,
     }),
-  ).rejects.toThrow(
-    new VError('Failed to list processes: Root process 25666 not found'),
-  )
+  ).rejects.toThrow(new VError('Failed to list processes: Root process 25666 not found'))
 })

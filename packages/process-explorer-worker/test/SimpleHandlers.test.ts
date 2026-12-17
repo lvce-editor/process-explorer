@@ -81,15 +81,11 @@ test('handleClickAt - string index', () => {
 })
 
 test('getMenuEntryIds', () => {
-  expect(GetMenuEntryIds.getMenuEntryIds()).toEqual([
-    MenuEntryId.ProcessExplorer,
-  ])
+  expect(GetMenuEntryIds.getMenuEntryIds()).toEqual([MenuEntryId.ProcessExplorer])
 })
 
 test('processExplorer invoke - not initialized', async () => {
   ProcessExplorerModule.clear()
 
-  await expect(ProcessExplorerModule.invoke('test')).rejects.toThrow(
-    'ProcessExplorerModule is not initialized',
-  )
+  await expect(ProcessExplorerModule.invoke('test')).rejects.toThrow('ProcessExplorerModule is not initialized')
 })

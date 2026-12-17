@@ -17,9 +17,7 @@ afterEach(() => {
 test('getFrontendMemoryUsage - missing memory api', async () => {
   setPerformance({})
 
-  await expect(
-    GetFrontendMemoryUsage.getFrontendMemoryUsage(1),
-  ).resolves.toEqual([])
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([])
 })
 
 test('getFrontendMemoryUsage - invalid memory api', async () => {
@@ -27,9 +25,7 @@ test('getFrontendMemoryUsage - invalid memory api', async () => {
     measureUserAgentSpecificMemory: 1,
   })
 
-  await expect(
-    GetFrontendMemoryUsage.getFrontendMemoryUsage(1),
-  ).resolves.toEqual([])
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([])
 })
 
 test('getFrontendMemoryUsage - measurement rejects', async () => {
@@ -39,25 +35,18 @@ test('getFrontendMemoryUsage - measurement rejects', async () => {
     }),
   })
 
-  await expect(
-    GetFrontendMemoryUsage.getFrontendMemoryUsage(1),
-  ).resolves.toEqual([])
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([])
 })
 
-test.each([undefined, '100', NaN, -1])(
-  'getFrontendMemoryUsage - invalid total bytes %#',
-  async (bytes) => {
-    setPerformance({
-      measureUserAgentSpecificMemory: jest.fn(async () => ({
-        bytes,
-      })),
-    })
+test.each([undefined, '100', NaN, -1])('getFrontendMemoryUsage - invalid total bytes %#', async (bytes) => {
+  setPerformance({
+    measureUserAgentSpecificMemory: jest.fn(async () => ({
+      bytes,
+    })),
+  })
 
-    await expect(
-      GetFrontendMemoryUsage.getFrontendMemoryUsage(1),
-    ).resolves.toEqual([])
-  },
-)
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([])
+})
 
 test('getFrontendMemoryUsage - window process without breakdown', async () => {
   const measureUserAgentSpecificMemory = jest.fn(async () => ({
@@ -67,9 +56,7 @@ test('getFrontendMemoryUsage - window process without breakdown', async () => {
     measureUserAgentSpecificMemory,
   })
 
-  await expect(
-    GetFrontendMemoryUsage.getFrontendMemoryUsage(1),
-  ).resolves.toEqual([
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([
     {
       cmd: 'window',
       memory: 100,
@@ -82,9 +69,7 @@ test('getFrontendMemoryUsage - window process without breakdown', async () => {
       treeId: -1,
     },
   ])
-  expect(measureUserAgentSpecificMemory.mock.contexts[0]).toBe(
-    globalThis.performance,
-  )
+  expect(measureUserAgentSpecificMemory.mock.contexts[0]).toBe(globalThis.performance)
 })
 
 test('getFrontendMemoryUsage - breakdown names and filters entries', async () => {
@@ -173,9 +158,7 @@ test('getFrontendMemoryUsage - breakdown names and filters entries', async () =>
     })),
   })
 
-  await expect(
-    GetFrontendMemoryUsage.getFrontendMemoryUsage(1),
-  ).resolves.toEqual([
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([
     expect.objectContaining({
       memory: 500,
       name: 'window',

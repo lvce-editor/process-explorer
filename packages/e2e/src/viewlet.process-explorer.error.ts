@@ -6,18 +6,10 @@ const fixtureMessage = 'Process Explorer e2e fixture error'
 const fixtureThrowLine = `throw new Error('${fixtureMessage}')`
 
 const getFixtureUrl = (): string => {
-  return import.meta.url.replace(
-    '/src/viewlet.process-explorer.error.ts',
-    '/fixtures/processExplorerErrorFixture.ts',
-  )
+  return import.meta.url.replace('/src/viewlet.process-explorer.error.ts', '/fixtures/processExplorerErrorFixture.ts')
 }
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  ProcessExplorer,
-}) => {
+export const test: Test = async ({ Command, expect, Locator, ProcessExplorer }) => {
   // arrange
   await ProcessExplorer.open()
   const fixtureUrl = getFixtureUrl()

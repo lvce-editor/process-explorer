@@ -15,13 +15,7 @@ interface SharedProcess {
   }) => Promise<ExportStaticResult>
 }
 
-const sharedProcessPath = join(
-  root,
-  'node_modules',
-  '@lvce-editor',
-  'shared-process',
-  'index.js',
-)
+const sharedProcessPath = join(root, 'node_modules', '@lvce-editor', 'shared-process', 'index.js')
 const sharedProcessUrl = pathToFileURL(sharedProcessPath).toString()
 const sharedProcess = (await import(sharedProcessUrl)) as SharedProcess
 
@@ -32,23 +26,9 @@ const { commitHash } = await sharedProcess.exportStatic({
   testPath: 'packages/e2e',
 })
 
-const workerPath = join(
-  root,
-  '.tmp',
-  'dist-process-explorer-worker',
-  'index.js',
-)
+const workerPath = join(root, '.tmp', 'dist-process-explorer-worker', 'index.js')
 
 const staticDist = join(root, '.tmp', 'static')
 await rm(staticDist, { recursive: true, force: true })
 await cp(join(root, 'dist'), staticDist, { recursive: true })
-await cp(
-  workerPath,
-  join(
-    staticDist,
-    commitHash,
-    'packages',
-    'process-explorer-worker',
-    'index.js',
-  ),
-)
+await cp(workerPath, join(staticDist, commitHash, 'packages', 'process-explorer-worker', 'index.js'))

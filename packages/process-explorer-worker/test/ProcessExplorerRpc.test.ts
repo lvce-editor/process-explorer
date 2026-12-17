@@ -16,7 +16,5 @@ test('dispose', async () => {
   await ProcessExplorer.dispose()
 
   expect(rpc.dispose).toHaveBeenCalledTimes(1)
-  await expect(ProcessExplorer.invoke('test')).rejects.toThrow(
-    'ProcessExplorerModule is not initialized',
-  )
+  await expect(ProcessExplorer.invoke('test')).rejects.toThrow('ProcessExplorerModule is not initialized')
 })

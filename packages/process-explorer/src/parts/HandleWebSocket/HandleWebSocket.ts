@@ -14,11 +14,7 @@ interface CreateWebSocketRpc {
   }): Promise<Rpc>
 }
 
-export const createWebSocketRpc = async (
-  create: CreateWebSocketRpc,
-  handle: unknown,
-  request: unknown,
-): Promise<Rpc> => {
+export const createWebSocketRpc = async (create: CreateWebSocketRpc, handle: unknown, request: unknown): Promise<Rpc> => {
   return create({
     commandMap: GetCommandMap.get(),
     handle,
@@ -27,21 +23,13 @@ export const createWebSocketRpc = async (
   })
 }
 
-export const handleWebSocket = async (
-  handle: unknown,
-  request: unknown,
-  rpcId?: number,
-): Promise<void> => {
+export const handleWebSocket = async (handle: unknown, request: unknown, rpcId?: number): Promise<void> => {
   if (!handle || !request) {
     return
   }
   Assert.object(handle)
   Assert.object(request)
-  const rpc = await createWebSocketRpc(
-    NodeWebSocketRpcClient.create,
-    handle,
-    request,
-  )
+  const rpc = await createWebSocketRpc(NodeWebSocketRpcClient.create, handle, request)
   HandleRpcClose.listen(rpc)
   RpcRegistry.setRpc(rpc, rpcId)
 }

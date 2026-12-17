@@ -2,20 +2,13 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer.copy-all'
 
-const copiedTableRegex =
-  /^Name\tPID\tMemory\n[^\t\n]+\t\d+\t\d+(\.\d)? [kMGT]?B(\n|$)/
+const copiedTableRegex = /^Name\tPID\tMemory\n[^\t\n]+\t\d+\t\d+(\.\d)? [kMGT]?B(\n|$)/
 
-export const test: Test = async ({
-  ClipBoard,
-  Command,
-  ContextMenu,
-  expect,
-  Locator,
-  ProcessExplorer,
-}) => {
+export const test: Test = async ({ ClipBoard, Command, ContextMenu, expect, Locator, ProcessExplorer }) => {
   // arrange
   await ClipBoard.enableMemoryClipBoard()
   await ProcessExplorer.open()
+  // eslint-disable-next-line e2e/no-nondeterministic-values -- the marker names a real OS fixture process, so it must not match one left over from an earlier run
   const marker = `process-explorer-e2e-copy-all-${Date.now()}`
 
   try {

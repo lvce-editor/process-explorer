@@ -53,12 +53,7 @@ const remoteProcesses = [
 ]
 
 test('groupProcesses creates independent local and remote trees', () => {
-  const processes = GroupProcesses.groupProcesses(
-    localProcesses,
-    1,
-    remoteProcesses,
-    1,
-  )
+  const processes = GroupProcesses.groupProcesses(localProcesses, 1, remoteProcesses, 1)
   const visible = GetVisibleProcesses.getVisibleProcesses(processes, [], 1)
 
   expect(
@@ -98,23 +93,8 @@ test('groupProcesses creates independent local and remote trees', () => {
 })
 
 test('groupProcesses collapses one source without collapsing matching pids', () => {
-  const processes = GroupProcesses.groupProcesses(
-    localProcesses,
-    1,
-    remoteProcesses,
-    1,
-  )
-  const visible = GetVisibleProcesses.getVisibleProcesses(
-    processes,
-    ['local:1'],
-    1,
-  )
+  const processes = GroupProcesses.groupProcesses(localProcesses, 1, remoteProcesses, 1)
+  const visible = GetVisibleProcesses.getVisibleProcesses(processes, ['local:1'], 1)
 
-  expect(visible.map((process) => process.treeId)).toEqual([
-    'local:group',
-    'local:1',
-    'remote:group',
-    'remote:1',
-    'remote:2',
-  ])
+  expect(visible.map((process) => process.treeId)).toEqual(['local:group', 'local:1', 'remote:group', 'remote:1', 'remote:2'])
 })

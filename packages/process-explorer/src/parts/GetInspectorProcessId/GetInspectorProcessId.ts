@@ -32,9 +32,7 @@ export const getInspectorProcessId = (url: string): Promise<number> => {
     webSocket.on('close', () => finish(0))
     webSocket.on('message', (data: RawData) => {
       try {
-        const message = JSON.parse(
-          (data as Buffer).toString(),
-        ) as RuntimeEvaluateMessage
+        const message = JSON.parse((data as Buffer).toString()) as RuntimeEvaluateMessage
         if (message.id !== commandId) {
           return
         }

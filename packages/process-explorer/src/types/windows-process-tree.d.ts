@@ -11,14 +11,7 @@ declare module '@vscode/windows-process-tree' {
     cpu?: number
   }
 
-  export function getProcessList(
-    rootPid: number,
-    callback: (processList: IProcessInfo[] | undefined) => void,
-    flags?: number,
-  ): void
+  export function getProcessList(rootPid: number, callback: (processList: IProcessInfo[] | undefined) => void, flags?: number): void
 
-  export function getProcessCpuUsage(
-    processList: IProcessInfo[],
-    callback: (processListWithCpu: IProcessCpuInfo[]) => void,
-  ): void
+  export function getProcessCpuUsage(processList: IProcessInfo[], callback: (processListWithCpu: IProcessCpuInfo[]) => void): void
 }

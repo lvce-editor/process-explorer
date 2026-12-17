@@ -6,12 +6,8 @@ import * as ProcessId from '../src/parts/ProcessId/ProcessId.ts'
 import * as RequiresSocket from '../src/parts/RequiresSocket/RequiresSocket.ts'
 
 test('hasPositiveMemoryUsage', () => {
-  expect(HasPositiveMemoryUsage.hasPositiveMemoryUsage({ memory: 0 })).toBe(
-    true,
-  )
-  expect(HasPositiveMemoryUsage.hasPositiveMemoryUsage({ memory: -1 })).toBe(
-    false,
-  )
+  expect(HasPositiveMemoryUsage.hasPositiveMemoryUsage({ memory: 0 })).toBe(true)
+  expect(HasPositiveMemoryUsage.hasPositiveMemoryUsage({ memory: -1 })).toBe(false)
 })
 
 test('getMainProcessId', async () => {

@@ -6,15 +6,9 @@ import * as RpcRegistry from '../RpcRegistry/RpcRegistry.ts'
 
 export const { createMessagePortRpc } = CreateMessagePortRpc
 
-export const handleMessagePort = async (
-  messagePort: unknown,
-  rpcId?: number,
-): Promise<void> => {
+export const handleMessagePort = async (messagePort: unknown, rpcId?: number): Promise<void> => {
   Assert.object(messagePort)
-  const rpc = await CreateMessagePortRpc.createMessagePortRpc(
-    ElectronMessagePortRpcClient.create,
-    messagePort,
-  )
+  const rpc = await CreateMessagePortRpc.createMessagePortRpc(ElectronMessagePortRpcClient.create, messagePort)
   HandleRpcClose.listen(rpc)
   RpcRegistry.setRpc(rpc, rpcId)
 }

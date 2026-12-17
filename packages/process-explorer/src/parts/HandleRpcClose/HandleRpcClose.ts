@@ -4,15 +4,8 @@ import * as Exit from '../Exit/Exit.ts'
 
 type IpcWithClose =
   | {
-      readonly addEventListener: (
-        type: string,
-        listener: () => void,
-        options?: { readonly once?: boolean },
-      ) => void
-      readonly removeEventListener?: (
-        type: string,
-        listener: () => void,
-      ) => void
+      readonly addEventListener: (type: string, listener: () => void, options?: { readonly once?: boolean }) => void
+      readonly removeEventListener?: (type: string, listener: () => void) => void
     }
   | {
       readonly on: (type: string, listener: () => void) => void
@@ -24,11 +17,11 @@ interface RpcWithIpc extends Rpc {
 }
 
 const removeCloseListener = (ipc: IpcWithClose, listener: () => void): void => {
-  if ('removeEventListener' in ipc && ipc.removeEventListener) {
+  if ('removeEventListener' in ipc) {
     ipc.removeEventListener('close', listener)
     return
   }
-  if ('off' in ipc && ipc.off) {
+  if ('off' in ipc) {
     ipc.off('close', listener)
   }
 }

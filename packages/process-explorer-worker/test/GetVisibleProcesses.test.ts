@@ -53,11 +53,7 @@ test('getVisibleProcesses', () => {
   const visible = GetVisibleProcesses.getVisibleProcesses(processes, [], 1)
   expect(visible.map((process) => process.pid)).toEqual([1, 2, 3])
   expect(visible.map((process) => process.depth)).toEqual([1, 2, 3])
-  expect(visible.map((process) => process.flags)).toEqual([
-    ProcessFlag.Expanded,
-    ProcessFlag.Expanded,
-    ProcessFlag.None,
-  ])
+  expect(visible.map((process) => process.flags)).toEqual([ProcessFlag.Expanded, ProcessFlag.Expanded, ProcessFlag.None])
 
   const collapsed = GetVisibleProcesses.getVisibleProcesses(processes, [2], 1)
   expect(collapsed.map((process) => process.pid)).toEqual([1, 2])

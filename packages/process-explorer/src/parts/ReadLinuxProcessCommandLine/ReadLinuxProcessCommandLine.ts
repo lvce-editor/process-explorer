@@ -5,14 +5,9 @@ import * as IsMissingProcessError from '../IsMissingProcessError/IsMissingProces
 
 const processDirectory = '/proc'
 
-export const readLinuxProcessCommandLine = (
-  process: LinuxProcessStatWithDepth,
-): string | undefined => {
+export const readLinuxProcessCommandLine = (process: LinuxProcessStatWithDepth): string | undefined => {
   try {
-    const content = readFileSync(
-      join(processDirectory, String(process.pid), 'cmdline'),
-      'utf8',
-    )
+    const content = readFileSync(join(processDirectory, String(process.pid), 'cmdline'), 'utf8')
     const commandLine = content.replaceAll('\0', ' ').trim()
     if (commandLine) {
       return commandLine

@@ -1,8 +1,5 @@
 import type { PidMap } from '../PidMap/PidMap.ts'
-import type {
-  ProcessItem,
-  ProcessItemWithDepth,
-} from '../ProcessItem/ProcessItem.ts'
+import type { ProcessItem, ProcessItemWithDepth } from '../ProcessItem/ProcessItem.ts'
 import * as GetListProcessesWithMemoryUsageModule from '../GetListProcessesWithMemoryUsageModule/GetListProcessesWithMemoryUsageModule.ts'
 
 export const listProcessesWithMemoryUsage = async (

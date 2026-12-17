@@ -4,5 +4,5 @@ export interface DisplayNameCacheEntry {
 }
 
 export interface DisplayNameCache {
-  [cmd: string]: DisplayNameCacheEntry
+  [cmd: string]: DisplayNameCacheEntry | undefined
 }

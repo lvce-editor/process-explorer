@@ -6,11 +6,7 @@ import { bundleNodeJs } from './bundleNodeJs.ts'
 import { root } from './root.ts'
 
 const dist = join(root, 'dist')
-const processExplorerWorkerDist = join(
-  root,
-  '.tmp',
-  'dist-process-explorer-worker',
-)
+const processExplorerWorkerDist = join(root, '.tmp', 'dist-process-explorer-worker')
 
 interface PackageMetadata {
   [key: string]: unknown
@@ -27,18 +23,11 @@ const writeJson = async (path: string, json: unknown): Promise<void> => {
 }
 
 const getGitTagFromGit = async (): Promise<string> => {
-  const { stdout, stderr, exitCode } = await execa(
-    'git',
-    ['describe', '--exact-match', '--tags'],
-    {
-      reject: false,
-    },
-  )
+  const { stdout, stderr, exitCode } = await execa('git', ['describe', '--exact-match', '--tags'], {
+    reject: false,
+  })
   if (exitCode) {
-    if (
-      exitCode === 128 &&
-      stderr.startsWith('fatal: no tag exactly matches')
-    ) {
+    if (exitCode === 128 && stderr.startsWith('fatal: no tag exactly matches')) {
       return '0.0.0-dev'
     }
     return '0.0.0-dev'
@@ -105,20 +94,15 @@ await replace({
 })
 
 const version = await getVersion()
-const packageJson = await readJson(
-  join(root, 'packages', 'process-explorer', 'package.json'),
-)
-const workerPackageJson = await readJson(
-  join(root, 'packages', 'process-explorer-worker', 'package.json'),
-)
+const packageJson = await readJson(join(root, 'packages', 'process-explorer', 'package.json'))
+const workerPackageJson = await readJson(join(root, 'packages', 'process-explorer-worker', 'package.json'))
 
 delete packageJson.scripts
 delete packageJson.devDependencies
 delete packageJson.prettier
 delete packageJson.jest
 delete packageJson.dependencies
-const windowsProcessTreeVersion =
-  packageJson.optionalDependencies?.['@vscode/windows-process-tree']
+const windowsProcessTreeVersion = packageJson.optionalDependencies?.['@vscode/windows-process-tree']
 delete packageJson.optionalDependencies
 if (windowsProcessTreeVersion) {
   packageJson.optionalDependencies = {
@@ -136,14 +120,8 @@ workerPackageJson.version = version
 workerPackageJson.main = 'index.js'
 
 await writeJson(join(dist, 'package.json'), packageJson)
-await writeJson(
-  join(processExplorerWorkerDist, 'package.json'),
-  workerPackageJson,
-)
-await cp(
-  join(root, 'packages', 'process-explorer-worker', 'settings.json'),
-  join(processExplorerWorkerDist, 'settings.json'),
-)
+await writeJson(join(processExplorerWorkerDist, 'package.json'), workerPackageJson)
+await cp(join(root, 'packages', 'process-explorer-worker', 'settings.json'), join(processExplorerWorkerDist, 'settings.json'))
 await cp(join(root, 'README.md'), join(dist, 'README.md'))
 await cp(join(root, 'LICENSE'), join(dist, 'LICENSE'))
 await cp(join(root, 'README.md'), join(processExplorerWorkerDist, 'README.md'))

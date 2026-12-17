@@ -9,9 +9,7 @@ test('getName - detect chrome devtools', () => {
   const pidMap = {
     200_152: 'chrome-devtools',
   }
-  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe(
-    'chrome-devtools',
-  )
+  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe('chrome-devtools')
 })
 
 test('getName - detect renderer', () => {
@@ -22,9 +20,7 @@ test('getName - detect renderer', () => {
   const pidMap = {
     200_152: 'renderer',
   }
-  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe(
-    'renderer',
-  )
+  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe('renderer')
 })
 
 test.each([
@@ -39,9 +35,7 @@ test.each([
 test('getName - preserve unrelated commands mentioning wslNodeMain.js', () => {
   const cmd = 'node --description=wslNodeMain.js --ipc-type=node-forked-process'
   expect(GetProcessDisplayName.getName(123, cmd, 1, {})).toBe(cmd)
-  expect(
-    GetProcessDisplayName.getName(123, 'node dist/wslNodeMain.jsx', 1, {}),
-  ).toBe('node dist/wslNodeMain.jsx')
+  expect(GetProcessDisplayName.getName(123, 'node dist/wslNodeMain.jsx', 1, {})).toBe('node dist/wslNodeMain.jsx')
 })
 
 test('getName - root process keeps main name for WSL node helper', () => {
@@ -56,12 +50,7 @@ test('getName - detect Zig language server', () => {
     123: 'utility',
   }
   expect(
-    GetProcessDisplayName.getName(
-      pid,
-      '/home/simon/.local/share/lvce/extensions/language-features-zig/dist/language-server/zls',
-      rootPid,
-      pidMap,
-    ),
+    GetProcessDisplayName.getName(pid, '/home/simon/.local/share/lvce/extensions/language-features-zig/dist/language-server/zls', rootPid, pidMap),
   ).toBe('Zig Language Server')
   expect(
     GetProcessDisplayName.getName(
@@ -77,9 +66,7 @@ test.each([
   '/usr/lib/lvce/resources/app/packages/shared-process/language-servers/typescript/lib/tsc --lsp --stdio',
   String.raw`"C:\Program Files\LVCE\resources\app\packages\shared-process\language-servers\typescript\lib\tsc.exe" --lsp --stdio`,
 ])('getName - detect TypeScript language server %s', (cmd) => {
-  expect(GetProcessDisplayName.getName(123, cmd, 1, {})).toBe(
-    'typescript-language-server',
-  )
+  expect(GetProcessDisplayName.getName(123, cmd, 1, {})).toBe('typescript-language-server')
 })
 
 test.each([
@@ -91,17 +78,12 @@ test.each([
 })
 
 test('getName - preserve tsserver.js name', () => {
-  expect(GetProcessDisplayName.getName(123, 'node tsserver.js', 1, {})).toBe(
-    'tsserver.js',
-  )
+  expect(GetProcessDisplayName.getName(123, 'node tsserver.js', 1, {})).toBe('tsserver.js')
 })
 
 test('getName - TypeScript language server keeps configured name ahead of pid map', () => {
-  const cmd =
-    '/usr/lib/lvce/resources/app/packages/shared-process/language-servers/typescript/lib/tsc --lsp --stdio'
-  expect(GetProcessDisplayName.getName(123, cmd, 1, { 123: 'utility' })).toBe(
-    'typescript-language-server',
-  )
+  const cmd = '/usr/lib/lvce/resources/app/packages/shared-process/language-servers/typescript/lib/tsc --lsp --stdio'
+  expect(GetProcessDisplayName.getName(123, cmd, 1, { 123: 'utility' })).toBe('typescript-language-server')
 })
 
 test('getName - detect root process', () => {
@@ -115,57 +97,19 @@ test('getName - detect root process', () => {
 test('getName - detect common process patterns', () => {
   const rootPid = 1
   const pidMap = {}
-  expect(
-    GetProcessDisplayName.getName(2, 'electron --type=zygote', rootPid, pidMap),
-  ).toBe('zygote')
-  expect(
-    GetProcessDisplayName.getName(
-      3,
-      'electron --type=gpu-process',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('gpu-process')
-  expect(
-    GetProcessDisplayName.getName(
-      4,
-      'node dist/extensionHostMain.js',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('extension-host')
-  expect(
-    GetProcessDisplayName.getName(
-      5,
-      'electron --lvce-window-kind=process-explorer',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('process-explorer')
-  expect(
-    GetProcessDisplayName.getName(
-      6,
-      'node /test/node_modules/@lvce-editor/file-system-process/dist/index.js',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('file-system-process')
-  expect(
-    GetProcessDisplayName.getName(
-      7,
-      'node C:\\test\\node_modules\\@lvce-editor\\file-watcher-process\\dist\\index.js',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('file-watcher-process')
-  expect(
-    GetProcessDisplayName.getName(
-      8,
-      'node /test/node_modules/@lvce-editor/typescript-compile-process/dist/index.js',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('typescript-compile-process')
+  expect(GetProcessDisplayName.getName(2, 'electron --type=zygote', rootPid, pidMap)).toBe('zygote')
+  expect(GetProcessDisplayName.getName(3, 'electron --type=gpu-process', rootPid, pidMap)).toBe('gpu-process')
+  expect(GetProcessDisplayName.getName(4, 'node dist/extensionHostMain.js', rootPid, pidMap)).toBe('extension-host')
+  expect(GetProcessDisplayName.getName(5, 'electron --lvce-window-kind=process-explorer', rootPid, pidMap)).toBe('process-explorer')
+  expect(GetProcessDisplayName.getName(6, 'node /test/node_modules/@lvce-editor/file-system-process/dist/index.js', rootPid, pidMap)).toBe(
+    'file-system-process',
+  )
+  expect(GetProcessDisplayName.getName(7, 'node C:\\test\\node_modules\\@lvce-editor\\file-watcher-process\\dist\\index.js', rootPid, pidMap)).toBe(
+    'file-watcher-process',
+  )
+  expect(GetProcessDisplayName.getName(8, 'node /test/node_modules/@lvce-editor/typescript-compile-process/dist/index.js', rootPid, pidMap)).toBe(
+    'typescript-compile-process',
+  )
   expect(
     GetProcessDisplayName.getName(
       9,
@@ -182,58 +126,17 @@ test('getName - detect common process patterns', () => {
       pidMap,
     ),
   ).toBe('process-explorer')
-  expect(
-    GetProcessDisplayName.getName(
-      11,
-      'node /test/packages/process-explorer/src/processExplorerMain.ts',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('process-explorer')
-  expect(
-    GetProcessDisplayName.getName(
-      12,
-      'node /test/packages/shared-process/src/sharedProcessMain.js',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('shared-process')
-  expect(
-    GetProcessDisplayName.getName(13, 'node tsserver.js', rootPid, pidMap),
-  ).toBe('tsserver.js')
-  expect(
-    GetProcessDisplayName.getName(
-      14,
-      'node typingsInstaller.js',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('typingsInstaller.js')
-  expect(
-    GetProcessDisplayName.getName(15, '/usr/bin/bash -i', rootPid, pidMap),
-  ).toBe('/usr/bin/bash -i')
-  expect(GetProcessDisplayName.getName(16, 'bash -i', rootPid, pidMap)).toBe(
-    'bash',
+  expect(GetProcessDisplayName.getName(11, 'node /test/packages/process-explorer/src/processExplorerMain.ts', rootPid, pidMap)).toBe(
+    'process-explorer',
   )
-  expect(
-    GetProcessDisplayName.getName(17, '/bin/rg test', rootPid, pidMap),
-  ).toBe('ripgrep')
-  expect(
-    GetProcessDisplayName.getName(
-      18,
-      'C:\\tools\\rg.exe test',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('ripgrep')
-  expect(
-    GetProcessDisplayName.getName(
-      19,
-      'C:\\Windows\\System32\\conhost.exe',
-      rootPid,
-      pidMap,
-    ),
-  ).toBe('conhost.exe')
+  expect(GetProcessDisplayName.getName(12, 'node /test/packages/shared-process/src/sharedProcessMain.js', rootPid, pidMap)).toBe('shared-process')
+  expect(GetProcessDisplayName.getName(13, 'node tsserver.js', rootPid, pidMap)).toBe('tsserver.js')
+  expect(GetProcessDisplayName.getName(14, 'node typingsInstaller.js', rootPid, pidMap)).toBe('typingsInstaller.js')
+  expect(GetProcessDisplayName.getName(15, '/usr/bin/bash -i', rootPid, pidMap)).toBe('/usr/bin/bash -i')
+  expect(GetProcessDisplayName.getName(16, 'bash -i', rootPid, pidMap)).toBe('bash')
+  expect(GetProcessDisplayName.getName(17, '/bin/rg test', rootPid, pidMap)).toBe('ripgrep')
+  expect(GetProcessDisplayName.getName(18, 'C:\\tools\\rg.exe test', rootPid, pidMap)).toBe('ripgrep')
+  expect(GetProcessDisplayName.getName(19, 'C:\\Windows\\System32\\conhost.exe', rootPid, pidMap)).toBe('conhost.exe')
 })
 
 test('getName - pid map empty name', () => {
@@ -243,21 +146,19 @@ test('getName - pid map empty name', () => {
   const pidMap = {
     123: '',
   }
-  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe(
-    '<unknown>',
-  )
+  expect(GetProcessDisplayName.getName(pid, cmd, rootPid, pidMap)).toBe('<unknown>')
 })
 
-test.each([
-  'extension-builtin.remote-ssh:remote-SSH',
-  'extension-builtin.remote-ssh:-remote-SSH',
-])('getName - remote ssh extension %s', (processName) => {
-  expect(
-    GetProcessDisplayName.getName(123, 'remote ssh extension', 1, {
-      123: processName,
-    }),
-  ).toBe('remote-ssh')
-})
+test.each(['extension-builtin.remote-ssh:remote-SSH', 'extension-builtin.remote-ssh:-remote-SSH'])(
+  'getName - remote ssh extension %s',
+  (processName) => {
+    expect(
+      GetProcessDisplayName.getName(123, 'remote ssh extension', 1, {
+        123: processName,
+      }),
+    ).toBe('remote-ssh')
+  },
+)
 
 test('getName - fallback to command', () => {
   const pid = 123
@@ -296,13 +197,9 @@ test.each([
   'electron --type=utility --utility-sub-type=audio.mojom.AudioService --lang=en',
   String.raw`"C:\\Program Files\\LVCE\\lvce.exe" --type=utility --utility-sub-type=audio.mojom.AudioService --lang=en-US`,
 ])('getName - audio service %s', (cmd) => {
-  expect(GetProcessDisplayName.getName(123, cmd, 1, {})).toBe(
-    'audio utility process',
-  )
+  expect(GetProcessDisplayName.getName(123, cmd, 1, {})).toBe('audio utility process')
   expect(GetProcessDisplayName.getName(123, cmd, 123, {})).toBe('main')
-  expect(
-    GetProcessDisplayName.getName(123, cmd, 1, { 123: 'custom-name' }),
-  ).toBe('custom-name')
+  expect(GetProcessDisplayName.getName(123, cmd, 1, { 123: 'custom-name' })).toBe('custom-name')
 })
 
 test.each([
@@ -317,13 +214,9 @@ test.each([
   'electron --type=utility --utility-sub-type=network.mojom.NetworkService',
   'electron --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en',
 ])('getName - network service %s', (cmd) => {
-  expect(GetProcessDisplayName.getName(123, cmd, 1, {})).toBe(
-    'utility-network-service',
-  )
+  expect(GetProcessDisplayName.getName(123, cmd, 1, {})).toBe('utility-network-service')
   expect(GetProcessDisplayName.getName(123, cmd, 123, {})).toBe('main')
-  expect(
-    GetProcessDisplayName.getName(123, cmd, 1, { 123: 'custom-name' }),
-  ).toBe('custom-name')
+  expect(GetProcessDisplayName.getName(123, cmd, 1, { 123: 'custom-name' })).toBe('custom-name')
 })
 
 test.each([

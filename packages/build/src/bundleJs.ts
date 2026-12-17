@@ -5,18 +5,11 @@ import { babel } from '@rollup/plugin-babel'
 import commonjs from '@rollup/plugin-commonjs'
 import json from '@rollup/plugin-json'
 import { nodeResolve } from '@rollup/plugin-node-resolve'
-import {
-  rollup,
-  type ModuleFormat,
-  type OutputOptions,
-  type RollupOptions,
-} from 'rollup'
+import { rollup, type ModuleFormat, type OutputOptions, type RollupOptions } from 'rollup'
 
-const commonjsPlugin =
-  commonjs as unknown as typeof import('@rollup/plugin-commonjs').default
+const commonjsPlugin = commonjs as unknown as typeof import('@rollup/plugin-commonjs').default
 
-const jsonPlugin =
-  json as unknown as typeof import('@rollup/plugin-json').default
+const jsonPlugin = json as unknown as typeof import('@rollup/plugin-json').default
 
 interface BundleJsOptions {
   readonly cwd: string

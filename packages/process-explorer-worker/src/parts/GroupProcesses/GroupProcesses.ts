@@ -1,11 +1,6 @@
 import type { ProcessInfo } from '../ProcessInfo/ProcessInfo.ts'
 
-const createGroup = (
-  name: string,
-  source: 'local' | 'remote',
-  processes: readonly ProcessInfo[],
-  rootPid: number,
-): readonly ProcessInfo[] => {
+const createGroup = (name: string, source: 'local' | 'remote', processes: readonly ProcessInfo[], rootPid: number): readonly ProcessInfo[] => {
   const groupId = `${source}:group`
   const group: ProcessInfo = {
     cmd: name,
@@ -20,8 +15,7 @@ const createGroup = (
   }
   const groupedProcesses = processes.map((process) => ({
     ...process,
-    parentTreeId:
-      process.pid === rootPid ? groupId : `${source}:${process.ppid}`,
+    parentTreeId: process.pid === rootPid ? groupId : `${source}:${process.ppid}`,
     source,
     treeId: `${source}:${process.pid}`,
   }))
@@ -34,8 +28,5 @@ export const groupProcesses = (
   remoteProcesses: readonly ProcessInfo[],
   remoteRootPid: number,
 ): readonly ProcessInfo[] => {
-  return [
-    ...createGroup('Local', 'local', localProcesses, localRootPid),
-    ...createGroup('Remote', 'remote', remoteProcesses, remoteRootPid),
-  ]
+  return [...createGroup('Local', 'local', localProcesses, localRootPid), ...createGroup('Remote', 'remote', remoteProcesses, remoteRootPid)]
 }

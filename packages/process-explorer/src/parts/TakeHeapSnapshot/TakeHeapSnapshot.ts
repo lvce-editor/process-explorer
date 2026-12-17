@@ -13,15 +13,9 @@ export const getHeapSnapshotUri = (path: string): string => {
   return pathToFileURL(path).href
 }
 
-export const takeHeapSnapshot = async (
-  pid: number,
-  command: string,
-): Promise<string> => {
+export const takeHeapSnapshot = async (pid: number, command: string): Promise<string> => {
   Process.kill(pid, Signal.SIGUSR1)
-  const inspectorUrl = await GetInspectorWebSocketUrl.getInspectorWebSocketUrl(
-    pid,
-    command,
-  )
+  const inspectorUrl = await GetInspectorWebSocketUrl.getInspectorWebSocketUrl(pid, command)
   const path = join(tmpdir(), `lvce-process-${pid}-${Date.now()}.heapsnapshot`)
   const webSocket = new WebSocket(inspectorUrl)
   const output = createWriteStream(path)

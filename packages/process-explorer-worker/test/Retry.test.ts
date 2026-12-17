@@ -17,9 +17,7 @@ const state = {
   updateInterval: 100,
 }
 const update = jest.fn(() => {})
-const list = jest.fn((_rootPid: number, _includeElectronData: boolean) => [
-  { cmd: 'node', memory: 1, pid: 456, ppid: 0 },
-])
+const list = jest.fn((_rootPid: number, _includeElectronData: boolean) => [{ cmd: 'node', memory: 1, pid: 456, ppid: 0 }])
 const getRoot = jest.fn(async () => 456)
 
 beforeEach(() => {
@@ -35,9 +33,7 @@ beforeEach(() => {
     }),
     dispose: async () => {},
   })
-  RendererWorker.set(
-    createMockRpc({ commandMap: { 'ProcessExplorer.update': update } }),
-  )
+  RendererWorker.set(createMockRpc({ commandMap: { 'ProcessExplorer.update': update } }))
   ErrorWorker.set(
     createMockRpc({
       commandMap: {
@@ -57,10 +53,7 @@ afterEach(() => {
 })
 
 test('retry clears the error, discovers the restarted process PID and resumes one refresh loop', async () => {
-  const [result, duplicate] = await Promise.all([
-    Retry.retry(state),
-    Retry.retry(state),
-  ])
+  const [result, duplicate] = await Promise.all([Retry.retry(state), Retry.retry(state)])
   expect(result).toBe(duplicate)
   expect(result).toMatchObject({
     errorCode: '',
@@ -103,7 +96,5 @@ test('disposing during a retry waits for the connection and leaves no refresh lo
   expect(ProcessExplorerStates.get(7)).toBeUndefined()
   await jest.advanceTimersByTimeAsync(300)
   expect(update).not.toHaveBeenCalled()
-  await expect(
-    ProcessExplorer.invoke('ProcessId.getMainProcessId'),
-  ).rejects.toThrow()
+  await expect(ProcessExplorer.invoke('ProcessId.getMainProcessId')).rejects.toThrow('ProcessExplorerModule is not initialized')
 })

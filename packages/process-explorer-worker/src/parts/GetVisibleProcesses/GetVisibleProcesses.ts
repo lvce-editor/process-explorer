@@ -10,13 +10,8 @@ const getParentTreeId = (process: ProcessInfo): number | string => {
   return process.parentTreeId
 }
 
-const getRootProcesses = (
-  processes: readonly ProcessInfo[],
-  rootPid: number,
-): readonly ProcessInfo[] => {
-  const groupedProcesses = processes.filter(
-    (process) => process.parentTreeId === '',
-  )
+const getRootProcesses = (processes: readonly ProcessInfo[], rootPid: number): readonly ProcessInfo[] => {
+  const groupedProcesses = processes.filter((process) => process.parentTreeId === '')
   if (groupedProcesses.length > 0) {
     return groupedProcesses
   }
@@ -27,10 +22,7 @@ const getRootProcesses = (
   return processes.length > 0 ? [processes[0]] : []
 }
 
-const hasChildren = (
-  processes: readonly ProcessInfo[],
-  pid: number | string,
-): boolean => {
+const hasChildren = (processes: readonly ProcessInfo[], pid: number | string): boolean => {
   return processes.some((process) => getParentTreeId(process) === pid)
 }
 
@@ -40,15 +32,11 @@ const getChildren = (
   process: ProcessInfo,
   depth: number,
 ): readonly VisibleProcess[] => {
-  const children = processes.filter(
-    (otherProcess) => getParentTreeId(otherProcess) === getTreeId(process),
-  )
+  const children = processes.filter((otherProcess) => getParentTreeId(otherProcess) === getTreeId(process))
   if (children.length === 0 || collapsedPids.includes(getTreeId(process))) {
     return []
   }
-  return children.flatMap((child) =>
-    withChildren(processes, collapsedPids, child, depth + 1),
-  )
+  return children.flatMap((child) => withChildren(processes, collapsedPids, child, depth + 1))
 }
 
 const withChildren = (
@@ -70,10 +58,7 @@ const withChildren = (
     depth,
     flags,
   }
-  return [
-    visibleProcess,
-    ...getChildren(processes, collapsedPids, process, depth),
-  ]
+  return [visibleProcess, ...getChildren(processes, collapsedPids, process, depth)]
 }
 
 export const getVisibleProcesses = (
@@ -82,7 +67,5 @@ export const getVisibleProcesses = (
   rootPid: number,
 ): readonly VisibleProcess[] => {
   const rootProcesses = getRootProcesses(processes, rootPid)
-  return rootProcesses.flatMap((rootProcess) =>
-    withChildren(processes, collapsedPids, rootProcess, 1),
-  )
+  return rootProcesses.flatMap((rootProcess) => withChildren(processes, collapsedPids, rootProcess, 1))
 }

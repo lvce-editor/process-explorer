@@ -2,8 +2,5 @@ import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplor
 import type { RenderCommand } from '../RenderCommand/RenderCommand.ts'
 
 export interface Renderer {
-  (
-    oldState: ProcessExplorerState,
-    newState: ProcessExplorerState,
-  ): RenderCommand | readonly []
+  (oldState: ProcessExplorerState, newState: ProcessExplorerState): RenderCommand | readonly []
 }

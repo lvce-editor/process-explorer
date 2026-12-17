@@ -4,9 +4,7 @@ import * as IsValidMemoryValue from '../IsValidMemoryValue/IsValidMemoryValue.ts
 import * as ToBreakdownProcess from '../ToBreakdownProcess/ToBreakdownProcess.ts'
 import * as WindowPid from '../WindowPid/WindowPid.ts'
 
-export const getFrontendMemoryUsage = async (
-  rootPid: number,
-): Promise<readonly ProcessInfo[]> => {
+export const getFrontendMemoryUsage = async (rootPid: number): Promise<readonly ProcessInfo[]> => {
   const measureMemory = GetMeasureMemory.getMeasureMemory()
   if (!measureMemory) {
     return []
@@ -18,10 +16,7 @@ export const getFrontendMemoryUsage = async (
     }
     const breakdown = measurement.breakdown || []
     const breakdownProcesses = breakdown
-      .filter(
-        (entry) =>
-          IsValidMemoryValue.isValidMemoryValue(entry.bytes) && entry.bytes > 0,
-      )
+      .filter((entry) => IsValidMemoryValue.isValidMemoryValue(entry.bytes) && entry.bytes > 0)
       .map(ToBreakdownProcess.toBreakdownProcess)
     return [
       {

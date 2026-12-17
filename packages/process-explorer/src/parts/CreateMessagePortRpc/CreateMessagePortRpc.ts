@@ -10,10 +10,7 @@ interface CreateMessagePortRpc {
   }): Promise<Rpc>
 }
 
-export const createMessagePortRpc = async (
-  create: CreateMessagePortRpc,
-  messagePort: unknown,
-): Promise<Rpc> => {
+export const createMessagePortRpc = async (create: CreateMessagePortRpc, messagePort: unknown): Promise<Rpc> => {
   return create({
     commandMap: CommandMap.get(),
     messagePort,

@@ -10,13 +10,7 @@ export const parsePsOutputLine = (line: string): ParsedPsLine => {
   const loadField = ReadPsField.readField(trimmedLine, ppidField.nextIndex)
   const memoryField = ReadPsField.readField(trimmedLine, loadField.nextIndex)
   const cmd = trimmedLine.slice(memoryField.nextIndex).trim()
-  if (
-    cmd &&
-    pidField.value &&
-    ppidField.value &&
-    loadField.value &&
-    memoryField.value
-  ) {
+  if (cmd && pidField.value && ppidField.value && loadField.value && memoryField.value) {
     return {
       cmd,
       memory: Number.parseInt(memoryField.value) * 1024,

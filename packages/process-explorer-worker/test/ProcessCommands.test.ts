@@ -15,9 +15,7 @@ interface DisposableMockRpc {
   [Symbol.dispose](): void
 }
 
-const registerProcessExplorerMock = (
-  commandMap: Record<string, unknown>,
-): DisposableMockRpc => {
+const registerProcessExplorerMock = (commandMap: Record<string, unknown>): DisposableMockRpc => {
   ProcessExplorer.set(createMockRpc({ commandMap }))
   return {
     [Symbol.dispose](): void {
@@ -26,9 +24,7 @@ const registerProcessExplorerMock = (
   }
 }
 
-const registerRemoteProcessExplorerMock = (
-  commandMap: Record<string, unknown>,
-): DisposableMockRpc => {
+const registerRemoteProcessExplorerMock = (commandMap: Record<string, unknown>): DisposableMockRpc => {
   RemoteProcessExplorer.set(createMockRpc({ commandMap }))
   return {
     [Symbol.dispose](): void {
@@ -200,9 +196,7 @@ test('remote process kill waits for the transport close before offering retry', 
 })
 
 test('debugProcess', async () => {
-  const debugProcess = jest.fn<
-    (pid: number, command: string) => Promise<string>
-  >(async () => 'ws://127.0.0.1:9230/target')
+  const debugProcess = jest.fn<(pid: number, command: string) => Promise<string>>(async () => 'ws://127.0.0.1:9230/target')
   const attachDebugger = jest.fn()
   using _mockRpc = RendererWorker.registerMockRpc({
     'AttachDebugger.attachDebugger': attachDebugger,
@@ -220,9 +214,7 @@ test('debugProcess', async () => {
 })
 
 test('debugProcess - remote process', async () => {
-  const debugProcess = jest.fn<
-    (pid: number, command: string) => Promise<string>
-  >(async () => 'ws://127.0.0.1:9231/target')
+  const debugProcess = jest.fn<(pid: number, command: string) => Promise<string>>(async () => 'ws://127.0.0.1:9231/target')
   const attachDebugger = jest.fn()
   using _remoteProcessExplorerRpc = registerRemoteProcessExplorerMock({
     'Process.debugProcess': debugProcess,
@@ -293,9 +285,9 @@ test('debugProcess - ignores synthetic processes', async () => {
 })
 
 test('takeHeapSnapshot', async () => {
-  const takeHeapSnapshot = jest.fn<
-    (_pid: number, _command: string) => Promise<string>
-  >(async () => 'file:///tmp/snapshot%20with%20space.heapsnapshot')
+  const takeHeapSnapshot = jest.fn<(_pid: number, _command: string) => Promise<string>>(
+    async () => 'file:///tmp/snapshot%20with%20space.heapsnapshot',
+  )
   const openUri = jest.fn()
   using _processExplorerRpc = registerProcessExplorerMock({
     'Process.takeHeapSnapshot': takeHeapSnapshot,
@@ -310,15 +302,11 @@ test('takeHeapSnapshot', async () => {
 
   await expect(TakeHeapSnapshot.takeHeapSnapshot(state, 1)).resolves.toBe(state)
   expect(takeHeapSnapshot).toHaveBeenCalledWith(2, 'node child.js')
-  expect(openUri).toHaveBeenCalledWith(
-    'file:///tmp/snapshot%20with%20space.heapsnapshot',
-  )
+  expect(openUri).toHaveBeenCalledWith('file:///tmp/snapshot%20with%20space.heapsnapshot')
 })
 
 test('takeHeapSnapshot - remote process', async () => {
-  const takeHeapSnapshot = jest.fn<
-    (_pid: number, _command: string) => Promise<string>
-  >(async () => 'file:///remote/tmp/remote.heapsnapshot')
+  const takeHeapSnapshot = jest.fn<(_pid: number, _command: string) => Promise<string>>(async () => 'file:///remote/tmp/remote.heapsnapshot')
   const openUri = jest.fn()
   using _remoteProcessExplorerRpc = registerRemoteProcessExplorerMock({
     'Process.takeHeapSnapshot': takeHeapSnapshot,
@@ -351,9 +339,7 @@ test('takeHeapSnapshot - remote process', async () => {
 })
 
 test('takeHeapSnapshot - local renderer process', async () => {
-  const takeRendererHeapSnapshot = jest.fn<(pid: number) => Promise<string>>(
-    async () => 'file:///tmp/renderer.heapsnapshot',
-  )
+  const takeRendererHeapSnapshot = jest.fn<(pid: number) => Promise<string>>(async () => 'file:///tmp/renderer.heapsnapshot')
   const openUri = jest.fn()
   using _mainProcessRpc = MainProcess.registerMockRpc({
     'ElectronDeveloper.takeRendererHeapSnapshot': takeRendererHeapSnapshot,

@@ -8,8 +8,7 @@ test('contributes the Process Explorer update interval setting', async () => {
   expect(settings).toEqual([
     {
       category: 'workbench',
-      description:
-        'Controls how often the Process Explorer refreshes, in milliseconds',
+      description: 'Controls how often the Process Explorer refreshes, in milliseconds',
       heading: 'Process Explorer Update Interval',
       id: 'processExplorer.updateInterval',
       maximum: 5000,

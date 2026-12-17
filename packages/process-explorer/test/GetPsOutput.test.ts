@@ -1,15 +1,10 @@
 import { expect, jest, test } from '@jest/globals'
 
-type ExecFileCallback = (
-  error: (Error & { readonly signal?: string }) | null,
-  result?: { readonly stdout: string },
-) => void
+type ExecFileCallback = (error: (Error & { readonly signal?: string }) | null, result?: { readonly stdout: string }) => void
 
-const execFile = jest.fn(
-  (_command: string, _args: readonly string[], callback: ExecFileCallback) => {
-    callback(null, { stdout: '  process list  \n' })
-  },
-)
+const execFile = jest.fn((_command: string, _args: readonly string[], callback: ExecFileCallback) => {
+  callback(null, { stdout: '  process list  \n' })
+})
 
 // The subprocess must be mocked to deterministically cover SIGINT and failure handling.
 // eslint-disable-next-line jest/no-restricted-jest-methods
@@ -34,7 +29,5 @@ test('getPsOutput wraps command failures', async () => {
     callback(new Error('ps failed'))
   })
 
-  await expect(GetPsOutput.getPsOutput()).rejects.toThrow(
-    'Failed to execute ps',
-  )
+  await expect(GetPsOutput.getPsOutput()).rejects.toThrow('Failed to execute ps')
 })

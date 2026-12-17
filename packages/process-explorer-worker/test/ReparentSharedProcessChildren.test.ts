@@ -3,11 +3,7 @@ import type { ProcessInfo } from '../src/parts/ProcessInfo/ProcessInfo.ts'
 import * as GetVisibleProcesses from '../src/parts/GetVisibleProcesses/GetVisibleProcesses.ts'
 import * as ReparentSharedProcessChildren from '../src/parts/ReparentSharedProcessChildren/ReparentSharedProcessChildren.ts'
 
-const createProcess = (
-  name: string,
-  pid: number,
-  ppid: number,
-): ProcessInfo => ({
+const createProcess = (name: string, pid: number, ppid: number): ProcessInfo => ({
   cmd: name,
   memory: 1,
   name,
@@ -34,15 +30,10 @@ test('reparents conceptual children below the shared process', () => {
     createProcess('extension-host', 9, 1),
   ]
 
-  const result =
-    ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
+  const result = ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
 
-  expect(result.map((process) => process.ppid)).toEqual([
-    0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1,
-  ])
-  expect(result.map((process) => process.parentTreeId)).toEqual([
-    0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1,
-  ])
+  expect(result.map((process) => process.ppid)).toEqual([0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1])
+  expect(result.map((process) => process.parentTreeId)).toEqual([0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1])
 })
 
 test('extension processes are nested under shared process with their children', () => {
@@ -55,8 +46,7 @@ test('extension processes are nested under shared process with their children', 
     createProcess('git', 6, 5),
     createProcess('extension-builtin.other:other', 7, 1),
   ]
-  const reparented =
-    ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
+  const reparented = ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
 
   const visible = GetVisibleProcesses.getVisibleProcesses(reparented, [], 1)
   expect(visible.map(({ depth, name }) => ({ depth, name }))).toEqual([
@@ -68,16 +58,8 @@ test('extension processes are nested under shared process with their children', 
     { depth: 4, name: 'git' },
     { depth: 3, name: 'extension-builtin.other:other' },
   ])
-  expect(
-    GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map(
-      (process) => process.name,
-    ),
-  ).toEqual(['main', 'shared-process'])
-  expect(
-    GetVisibleProcesses.getVisibleProcesses(reparented, [3], 1).map(
-      (process) => process.name,
-    ),
-  ).toEqual([
+  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map((process) => process.name)).toEqual(['main', 'shared-process'])
+  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [3], 1).map((process) => process.name)).toEqual([
     'main',
     'shared-process',
     'remote-ssh',
@@ -85,24 +67,14 @@ test('extension processes are nested under shared process with their children', 
     'git',
     'extension-builtin.other:other',
   ])
-  expect(processes.map((process) => process.ppid)).toEqual([
-    0, 1, 1, 3, 1, 5, 1,
-  ])
-  expect(reparented.map((process) => process.ppid)).toEqual([
-    0, 1, 2, 3, 2, 5, 2,
-  ])
+  expect(processes.map((process) => process.ppid)).toEqual([0, 1, 1, 3, 1, 5, 1])
+  expect(reparented.map((process) => process.ppid)).toEqual([0, 1, 2, 3, 2, 5, 2])
 })
 
 test('returns the processes unchanged when there is no shared process', () => {
-  const processes = [
-    createProcess('main', 1, 0),
-    createProcess('terminal-process', 2, 1),
-    createProcess('extension-builtin.git:git', 3, 1),
-  ]
+  const processes = [createProcess('main', 1, 0), createProcess('terminal-process', 2, 1), createProcess('extension-builtin.git:git', 3, 1)]
 
-  expect(
-    ReparentSharedProcessChildren.reparentSharedProcessChildren(processes),
-  ).toBe(processes)
+  expect(ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)).toBe(processes)
 })
 
 test('search process is nested and collapses with shared process', () => {
@@ -112,8 +84,7 @@ test('search process is nested and collapses with shared process', () => {
     createProcess('search-process', 3, 1),
     createProcess('rg', 4, 3),
   ]
-  const reparented =
-    ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
+  const reparented = ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
 
   const visible = GetVisibleProcesses.getVisibleProcesses(reparented, [], 1)
   expect(visible.map(({ depth, name }) => ({ depth, name }))).toEqual([
@@ -122,11 +93,7 @@ test('search process is nested and collapses with shared process', () => {
     { depth: 3, name: 'search-process' },
     { depth: 4, name: 'rg' },
   ])
-  expect(
-    GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map(
-      (process) => process.name,
-    ),
-  ).toEqual(['main', 'shared-process'])
+  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map((process) => process.name)).toEqual(['main', 'shared-process'])
   expect(processes[2].ppid).toBe(1)
 })
 
@@ -159,8 +126,7 @@ test('auth process is nested and collapses with shared process', () => {
     },
   ]
   const originalProcesses = structuredClone(processes)
-  const reparented =
-    ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
+  const reparented = ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
 
   const visible = GetVisibleProcesses.getVisibleProcesses(reparented, [], 1)
   expect(
@@ -177,11 +143,11 @@ test('auth process is nested and collapses with shared process', () => {
     { depth: 4, memory: 1, name: 'auth-child', pid: 4 },
     { depth: 2, memory: 1, name: 'unrelated-process', pid: 5 },
   ])
-  expect(
-    GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map(
-      (process) => process.name,
-    ),
-  ).toEqual(['main', 'shared-process', 'unrelated-process'])
+  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map((process) => process.name)).toEqual([
+    'main',
+    'shared-process',
+    'unrelated-process',
+  ])
   expect(processes).toEqual(originalProcesses)
   expect(reparented[2].parentTreeId).toBe(2)
   expect(reparented[2].ppid).toBe(2)

@@ -9,31 +9,24 @@ export interface ProcessExplorerElectronRpcs {
   readonly processExplorerRpc: Rpc
 }
 
-const createRpc = async (
-  send: (port: MessagePort) => Promise<void>,
-): Promise<Rpc> => {
+const createRpc = async (send: (port: MessagePort) => Promise<void>): Promise<Rpc> => {
   return LazyTransferMessagePortRpcParent.create({
     commandMap: {},
     send,
   })
 }
 
-export const launchProcessExplorerElectron =
-  async (): Promise<ProcessExplorerElectronRpcs> => {
-    let processExplorerRpc: Rpc | undefined
-    try {
-      processExplorerRpc = await createRpc(
-        SendMessagePortToProcessExplorer.sendMessagePortToProcessExplorer,
-      )
-      const mainProcessRpc = await createRpc(
-        SendMessagePortToMainProcess.sendMessagePortToMainProcess,
-      )
-      return {
-        mainProcessRpc,
-        processExplorerRpc,
-      }
-    } catch (error) {
-      await processExplorerRpc?.dispose()
-      throw new VError(error, 'Failed to create process explorer electron rpcs')
+export const launchProcessExplorerElectron = async (): Promise<ProcessExplorerElectronRpcs> => {
+  let processExplorerRpc: Rpc | undefined
+  try {
+    processExplorerRpc = await createRpc(SendMessagePortToProcessExplorer.sendMessagePortToProcessExplorer)
+    const mainProcessRpc = await createRpc(SendMessagePortToMainProcess.sendMessagePortToMainProcess)
+    return {
+      mainProcessRpc,
+      processExplorerRpc,
     }
+  } catch (error) {
+    await processExplorerRpc?.dispose()
+    throw new VError(error, 'Failed to create process explorer electron rpcs')
   }
+}

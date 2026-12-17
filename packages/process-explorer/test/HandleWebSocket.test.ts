@@ -31,10 +31,6 @@ test('createWebSocketRpc', async () => {
 })
 
 test('handleWebSocket - socket closed during transfer', async () => {
-  await expect(HandleWebSocket.handleWebSocket(undefined, {})).resolves.toBe(
-    undefined,
-  )
-  await expect(HandleWebSocket.handleWebSocket({}, undefined)).resolves.toBe(
-    undefined,
-  )
+  await expect(HandleWebSocket.handleWebSocket(undefined, {})).resolves.toBe(undefined)
+  await expect(HandleWebSocket.handleWebSocket({}, undefined)).resolves.toBe(undefined)
 })

@@ -5,15 +5,11 @@ interface CompiledProcessName {
   readonly pathRegex: RegExp
 }
 
-const compiledProcessNames: readonly CompiledProcessName[] =
-  configuredProcessNames.map(({ displayName, pathRegex }) => ({
-    displayName,
-    pathRegex: new RegExp(pathRegex),
-  }))
+const compiledProcessNames: readonly CompiledProcessName[] = configuredProcessNames.map(({ displayName, pathRegex }) => ({
+  displayName,
+  pathRegex: new RegExp(pathRegex),
+}))
 
 export const getConfiguredProcessName = (cmd: string): string => {
-  return (
-    compiledProcessNames.find(({ pathRegex }) => pathRegex.test(cmd))
-      ?.displayName || ''
-  )
+  return compiledProcessNames.find(({ pathRegex }) => pathRegex.test(cmd))?.displayName || ''
 }

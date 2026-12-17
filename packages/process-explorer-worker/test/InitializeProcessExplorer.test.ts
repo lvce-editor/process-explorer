@@ -14,9 +14,7 @@ const launchProcessExplorerElectron = jest.fn(async () => ({
   mainProcessRpc,
   processExplorerRpc,
 }))
-const launchProcessExplorerNode = jest.fn(
-  async (_onClose: () => void) => nodeRpc,
-)
+const launchProcessExplorerNode = jest.fn(async (_onClose: () => void) => nodeRpc)
 const handleProcessExplorerRpcClose = jest.fn(async () => {})
 const disposeMainProcess = jest.fn(async () => {})
 const disposeProcessExplorer = jest.fn(async () => {})
@@ -27,9 +25,7 @@ const clearRemoteProcessExplorer = jest.fn()
 const hasRemoteProcessExplorer = jest.fn(() => false)
 const setRemoteProcessExplorer = jest.fn()
 const setProcessExplorer = jest.fn()
-const rendererInvoke = jest.fn<(method: string) => Promise<boolean>>(
-  async (_method: string) => false,
-)
+const rendererInvoke = jest.fn<(method: string) => Promise<boolean>>(async (_method: string) => false)
 
 jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
   MainProcess: {
@@ -41,48 +37,32 @@ jest.unstable_mockModule('@lvce-editor/rpc-registry', () => ({
   },
 }))
 
-jest.unstable_mockModule(
-  '../src/parts/HandleProcessExplorerRpcClose/HandleProcessExplorerRpcClose.ts',
-  () => ({
-    handleProcessExplorerRpcClose,
-  }),
-)
+jest.unstable_mockModule('../src/parts/HandleProcessExplorerRpcClose/HandleProcessExplorerRpcClose.ts', () => ({
+  handleProcessExplorerRpcClose,
+}))
 
-jest.unstable_mockModule(
-  '../src/parts/LaunchProcessExplorerElectron/LaunchProcessExplorerElectron.ts',
-  () => ({
-    launchProcessExplorerElectron,
-  }),
-)
+jest.unstable_mockModule('../src/parts/LaunchProcessExplorerElectron/LaunchProcessExplorerElectron.ts', () => ({
+  launchProcessExplorerElectron,
+}))
 
-jest.unstable_mockModule(
-  '../src/parts/LaunchProcessExplorerNode/LaunchProcessExplorerNode.ts',
-  () => ({
-    launchProcessExplorerNode,
-  }),
-)
+jest.unstable_mockModule('../src/parts/LaunchProcessExplorerNode/LaunchProcessExplorerNode.ts', () => ({
+  launchProcessExplorerNode,
+}))
 
-jest.unstable_mockModule(
-  '../src/parts/ProcessExplorer/ProcessExplorer.ts',
-  () => ({
-    clear,
-    dispose: disposeProcessExplorer,
-    set: setProcessExplorer,
-  }),
-)
+jest.unstable_mockModule('../src/parts/ProcessExplorer/ProcessExplorer.ts', () => ({
+  clear,
+  dispose: disposeProcessExplorer,
+  set: setProcessExplorer,
+}))
 
-jest.unstable_mockModule(
-  '../src/parts/RemoteProcessExplorer/RemoteProcessExplorer.ts',
-  () => ({
-    clear: clearRemoteProcessExplorer,
-    dispose: disposeRemoteProcessExplorer,
-    has: hasRemoteProcessExplorer,
-    set: setRemoteProcessExplorer,
-  }),
-)
+jest.unstable_mockModule('../src/parts/RemoteProcessExplorer/RemoteProcessExplorer.ts', () => ({
+  clear: clearRemoteProcessExplorer,
+  dispose: disposeRemoteProcessExplorer,
+  has: hasRemoteProcessExplorer,
+  set: setRemoteProcessExplorer,
+}))
 
-const InitializeProcessExplorer =
-  await import('../src/parts/InitializeProcessExplorer/InitializeProcessExplorer.ts')
+const InitializeProcessExplorer = await import('../src/parts/InitializeProcessExplorer/InitializeProcessExplorer.ts')
 
 beforeEach(() => {
   InitializeProcessExplorer.clear()
@@ -90,9 +70,7 @@ beforeEach(() => {
 })
 
 test('initializeProcessExplorer - electron', async () => {
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
 
   expect(launchProcessExplorerElectron).toHaveBeenCalledTimes(1)
   expect(launchProcessExplorerNode).not.toHaveBeenCalled()
@@ -101,12 +79,8 @@ test('initializeProcessExplorer - electron', async () => {
 })
 
 test('initializeProcessExplorer - already initialized', async () => {
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
 
   expect(launchProcessExplorerElectron).toHaveBeenCalledTimes(1)
   expect(launchProcessExplorerNode).not.toHaveBeenCalled()
@@ -127,9 +101,7 @@ test('initializeProcessExplorer - remote', async () => {
 test('initializeProcessExplorer - electron with remote workspace', async () => {
   rendererInvoke.mockResolvedValueOnce(true)
 
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
 
   expect(launchProcessExplorerElectron).toHaveBeenCalledTimes(1)
   expect(launchProcessExplorerNode).toHaveBeenCalledTimes(1)
@@ -139,13 +111,9 @@ test('initializeProcessExplorer - electron with remote workspace', async () => {
 
 test('initializeProcessExplorer - disposes remote rpc after workspace disconnects', async () => {
   rendererInvoke.mockResolvedValueOnce(true).mockResolvedValueOnce(false)
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
 
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
 
   expect(disposeRemoteProcessExplorer).toHaveBeenCalledTimes(1)
 })
@@ -173,9 +141,7 @@ test('initializeProcessExplorer - other platform', async () => {
 })
 
 test('dispose - electron rpcs', async () => {
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
 
   await InitializeProcessExplorer.dispose()
 
@@ -195,17 +161,11 @@ test('dispose - remote rpc', async () => {
 
 test('reconnecting SSH keeps healthy Electron endpoints and reuses the new remote connection', async () => {
   rendererInvoke.mockResolvedValue(true)
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
   const onClose = launchProcessExplorerNode.mock.calls[0][0]
   onClose()
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
   expect(launchProcessExplorerElectron).toHaveBeenCalledTimes(1)
   expect(launchProcessExplorerNode).toHaveBeenCalledTimes(2)
   expect(clearRemoteProcessExplorer).toHaveBeenCalledTimes(1)
@@ -229,13 +189,9 @@ test('retry retires an endpoint before its close event and ignores that stale cl
 
 test('retiring a closed Electron endpoint preserves the optional SSH endpoint', async () => {
   rendererInvoke.mockResolvedValue(true)
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
   await InitializeProcessExplorer.retireClosedConnection()
-  await InitializeProcessExplorer.initializeProcessExplorer(
-    PlatformType.Electron,
-  )
+  await InitializeProcessExplorer.initializeProcessExplorer(PlatformType.Electron)
   expect(disposeMainProcess).toHaveBeenCalledTimes(1)
   expect(disposeProcessExplorer).toHaveBeenCalledTimes(1)
   expect(disposeRemoteProcessExplorer).not.toHaveBeenCalled()

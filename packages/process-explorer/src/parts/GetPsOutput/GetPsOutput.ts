@@ -7,11 +7,7 @@ const execFile = promisify(_execFile)
 
 export const getPsOutput = async (): Promise<string> => {
   try {
-    const { stdout } = await execFile('ps', [
-      '-ax',
-      '-o',
-      'pid=,ppid=,pcpu=,rss=,command=',
-    ])
+    const { stdout } = await execFile('ps', ['-ax', '-o', 'pid=,ppid=,pcpu=,rss=,command='])
     return stdout.trim()
   } catch (error) {
     if (error && error.signal === Signal.SIGINT) {

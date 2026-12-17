@@ -7,15 +7,9 @@ export const getProcessText = (process: VisibleProcess): string => {
   if (process.synthetic) {
     return process.name
   }
-  return [
-    process.name,
-    String(process.pid),
-    FormatMemory.formatMemory(process.memory),
-  ].join('\t')
+  return [process.name, String(process.pid), FormatMemory.formatMemory(process.memory)].join('\t')
 }
 
-export const getProcessListText = (
-  visibleProcesses: readonly VisibleProcess[],
-): string => {
+export const getProcessListText = (visibleProcesses: readonly VisibleProcess[]): string => {
   return [headerText, ...visibleProcesses.map(getProcessText)].join('\n')
 }

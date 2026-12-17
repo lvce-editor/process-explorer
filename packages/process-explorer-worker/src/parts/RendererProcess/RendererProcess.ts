@@ -6,10 +6,7 @@ export const isConnected = (): boolean => {
   const { connected } = state
   return connected
 }
-export const invoke = <Result>(
-  method: string,
-  ...params: readonly unknown[]
-): Promise<Result> => RendererProcessRegistry.invoke(method, ...params)
+export const invoke = <Result>(method: string, ...params: readonly unknown[]): Promise<Result> => RendererProcessRegistry.invoke(method, ...params)
 export const set = (rpc: Rpc): void => {
   RendererProcessRegistry.set(rpc)
   state.connected = true

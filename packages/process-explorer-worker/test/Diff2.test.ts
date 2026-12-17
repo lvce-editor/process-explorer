@@ -23,9 +23,5 @@ test('diff2 focused index change renders incremental items and focus', () => {
     focusedIndex: 1,
   }
   ProcessExplorerStates.set(1, oldState, newState)
-  expect(Diff2.diff2(1)).toEqual([
-    DiffType.RenderIncremental,
-    DiffType.RenderFocus,
-    DiffType.RenderFocusContext,
-  ])
+  expect(Diff2.diff2(1)).toEqual([DiffType.RenderIncremental, DiffType.RenderFocus, DiffType.RenderFocusContext])
 })

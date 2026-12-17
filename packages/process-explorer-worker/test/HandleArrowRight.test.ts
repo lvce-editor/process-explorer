@@ -57,17 +57,11 @@ test('handleArrowRight expands collapsed process', () => {
     focusedIndex: 1,
     processes,
     rootPid: 1,
-    visibleProcesses: GetVisibleProcesses.getVisibleProcesses(
-      processes,
-      [2],
-      1,
-    ),
+    visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [2], 1),
   }
   const result = HandleArrowRight.handleArrowRight(state)
   expect(result.collapsedPids).toEqual([])
-  expect(result.visibleProcesses.map((process) => process.pid)).toEqual([
-    1, 2, 3,
-  ])
+  expect(result.visibleProcesses.map((process) => process.pid)).toEqual([1, 2, 3])
 })
 
 test('handleArrowRight focuses first child for expanded process', () => {

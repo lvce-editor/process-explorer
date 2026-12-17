@@ -3,17 +3,9 @@ import type { LinuxProcessStatWithDepth } from '../LinuxProcessStatWithDepth/Lin
 import * as CreateLinuxProcessIndexes from '../CreateLinuxProcessIndexes/CreateLinuxProcessIndexes.ts'
 import * as GetInitialLinuxProcesses from '../GetInitialLinuxProcesses/GetInitialLinuxProcesses.ts'
 
-export const getLinuxProcessTree = (
-  stats: readonly LinuxProcessStat[],
-  rootPid: number,
-): readonly LinuxProcessStatWithDepth[] => {
-  const { childrenByParentPid, statsByPid } =
-    CreateLinuxProcessIndexes.createLinuxProcessIndexes(stats)
-  const pending = GetInitialLinuxProcesses.getInitialLinuxProcesses(
-    statsByPid,
-    childrenByParentPid,
-    rootPid,
-  )
+export const getLinuxProcessTree = (stats: readonly LinuxProcessStat[], rootPid: number): readonly LinuxProcessStatWithDepth[] => {
+  const { childrenByParentPid, statsByPid } = CreateLinuxProcessIndexes.createLinuxProcessIndexes(stats)
+  const pending = GetInitialLinuxProcesses.getInitialLinuxProcesses(statsByPid, childrenByParentPid, rootPid)
   const result: LinuxProcessStatWithDepth[] = []
   while (pending.length > 0) {
     const current = pending.pop()

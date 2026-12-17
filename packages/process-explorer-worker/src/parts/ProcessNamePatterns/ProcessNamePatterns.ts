@@ -1,14 +1,10 @@
 import type { ProcessNamePattern } from '../ProcessNamePattern/ProcessNamePattern.ts'
 
 const includesPackagePath = (cmd: string, packageName: string): boolean => {
-  return (
-    cmd.includes(`@lvce-editor/${packageName}/`) ||
-    cmd.includes(`@lvce-editor\\${packageName}\\`)
-  )
+  return cmd.includes(`@lvce-editor/${packageName}/`) || cmd.includes(`@lvce-editor\\${packageName}\\`)
 }
 
-const sshCommandPattern =
-  /^(?:"(?:[^"\n]*[/\\])?ssh(?:\.exe)?"|(?:[^\s"]*[/\\])?ssh(?:\.exe)?)(?:\s|$)/i
+const sshCommandPattern = /^(?:"(?:[^"\n]*[/\\])?ssh(?:\.exe)?"|(?:[^\s"]*[/\\])?ssh(?:\.exe)?)(?:\s|$)/i
 
 const wslNodeMainPattern = /(?:^|[/\\])wslNodeMain\.js(?:"|(?=\s|$))/i
 

@@ -5,11 +5,7 @@ import * as ListProcessGetName from '../ListProcessGetName/ListProcessGetName.ts
 import * as ReadLinuxProcessCommandLine from '../ReadLinuxProcessCommandLine/ReadLinuxProcessCommandLine.ts'
 import * as ReadLinuxProcessPss from '../ReadLinuxProcessPss/ReadLinuxProcessPss.ts'
 
-export const toLinuxProcessItem = (
-  process: LinuxProcessStatWithDepth,
-  rootPid: number,
-  pidMap: PidMap,
-): ProcessItemWithDepth | undefined => {
+export const toLinuxProcessItem = (process: LinuxProcessStatWithDepth, rootPid: number, pidMap: PidMap): ProcessItemWithDepth | undefined => {
   const cmd = ReadLinuxProcessCommandLine.readLinuxProcessCommandLine(process)
   if (cmd === undefined) {
     return undefined
