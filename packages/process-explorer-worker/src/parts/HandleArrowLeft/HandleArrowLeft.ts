@@ -18,9 +18,7 @@ const getParentIndex = (state: ProcessExplorerState): number => {
   return -1
 }
 
-export const handleArrowLeft = (
-  state: ProcessExplorerState,
-): ProcessExplorerState => {
+export const handleArrowLeft = (state: ProcessExplorerState): ProcessExplorerState => {
   const { focusedIndex, visibleProcesses } = state
   const process = visibleProcesses[focusedIndex]
   if (!process) {

@@ -4,14 +4,7 @@ export const name = 'viewlet.process-explorer.copy'
 
 const copiedRowRegex = /^[^\t\n]+\t\d+\t\d+(\.\d)? [kMGT]?B$/
 
-export const test: Test = async ({
-  ClipBoard,
-  Command,
-  ContextMenu,
-  expect,
-  Locator,
-  ProcessExplorer,
-}) => {
+export const test: Test = async ({ ClipBoard, Command, ContextMenu, expect, Locator, ProcessExplorer }) => {
   // arrange
   await ClipBoard.enableMemoryClipBoard()
   await ProcessExplorer.open()

@@ -12,14 +12,9 @@ export const listProcessesWithMemoryUsage = async ({
   includeElectronData = true,
   rootPid,
 }: ListProcessesOptions): Promise<readonly ProcessItemWithDepth[]> => {
-  const pidMap =
-    electronPidMap ??
-    (includeElectronData ? await CreatePidMap.createPidMap() : {})
+  const pidMap = electronPidMap ?? (includeElectronData ? await CreatePidMap.createPidMap() : {})
   if (!IsMacos.isMacOs) {
-    return ListProcessesWithMemoryUsageLinux.listProcessesWithMemoryUsage(
-      rootPid,
-      pidMap,
-    )
+    return ListProcessesWithMemoryUsageLinux.listProcessesWithMemoryUsage(rootPid, pidMap)
   }
   // console.time('getPsOutput')
   const stdout = await GetPsOutput.getPsOutput()

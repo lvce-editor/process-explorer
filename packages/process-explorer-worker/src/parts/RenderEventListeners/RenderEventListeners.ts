@@ -28,12 +28,7 @@ export const renderEventListeners = (): readonly DomEventListener[] => {
     },
     {
       name: DomEventListenerFunctions.HandleContextMenu,
-      params: [
-        'handleContextMenu',
-        'event.target.dataset.index',
-        EventExpression.ClientX,
-        EventExpression.ClientY,
-      ],
+      params: ['handleContextMenu', 'event.target.dataset.index', EventExpression.ClientX, EventExpression.ClientY],
       preventDefault: true,
     },
     {

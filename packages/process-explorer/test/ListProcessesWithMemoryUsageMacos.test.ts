@@ -4,13 +4,8 @@ beforeEach(() => {
   jest.clearAllMocks()
 })
 
-type ExecFileCallback = (
-  error: Error | null,
-  output?: { stdout: string },
-) => void
-const execFile = jest.fn<
-  (command: string, args: readonly string[], callback: ExecFileCallback) => void
->(() => {
+type ExecFileCallback = (error: Error | null, output?: { stdout: string }) => void
+const execFile = jest.fn<(command: string, args: readonly string[], callback: ExecFileCallback) => void>(() => {
   throw new Error('not implemented')
 })
 jest.unstable_mockModule('node:child_process', () => ({ execFile }))
@@ -27,8 +22,7 @@ jest.unstable_mockModule('../src/parts/CreatePidMap/CreatePidMap.js', () => ({
   createPidMap,
 }))
 
-const ListProcessesWithMemoryUsage =
-  await import('../src/parts/ListProcessesWithMemoryUsageUnix/ListProcessesWithMemoryUsageUnix.js')
+const ListProcessesWithMemoryUsage = await import('../src/parts/ListProcessesWithMemoryUsageUnix/ListProcessesWithMemoryUsageUnix.js')
 
 test('listProcessesWithMemoryUsage - uses ps resident memory on macOS', async () => {
   execFile.mockImplementation((command, args, callback) => {
@@ -38,9 +32,7 @@ test('listProcessesWithMemoryUsage - uses ps resident memory on macOS', async ()
     })
   })
 
-  await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({ rootPid: 100 }),
-  ).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({ rootPid: 100 })).resolves.toEqual([
     {
       cmd: 'Electron',
       depth: 1,
@@ -58,9 +50,5 @@ test('listProcessesWithMemoryUsage - uses ps resident memory on macOS', async ()
       ppid: 100,
     },
   ])
-  expect(execFile).toHaveBeenCalledWith(
-    'ps',
-    ['-ax', '-o', 'pid=,ppid=,pcpu=,rss=,command='],
-    expect.any(Function),
-  )
+  expect(execFile).toHaveBeenCalledWith('ps', ['-ax', '-o', 'pid=,ppid=,pcpu=,rss=,command='], expect.any(Function))
 })

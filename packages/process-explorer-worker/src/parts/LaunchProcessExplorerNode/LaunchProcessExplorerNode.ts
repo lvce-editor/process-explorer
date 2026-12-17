@@ -5,15 +5,10 @@ import { VError } from '@lvce-editor/verror'
 
 const commandNotFoundRegex = /command not found|not found/i
 
-export const launchProcessExplorerNode = async (
-  onClose: () => void,
-): Promise<Rpc> => {
+export const launchProcessExplorerNode = async (onClose: () => void): Promise<Rpc> => {
   try {
     try {
-      const { protocols, url } = (await RendererWorker.invoke(
-        'WebSocketCapability.create',
-        'process-explorer',
-      )) as {
+      const { protocols, url } = (await RendererWorker.invoke('WebSocketCapability.create', 'process-explorer')) as {
         readonly protocols: string[]
         readonly url: string
       }
@@ -26,8 +21,7 @@ export const launchProcessExplorerNode = async (
     } catch (error) {
       if (!(
         error instanceof Error &&
-        (error.message.includes('WebSocketCapability.create') ||
-          error.message.includes('module WebSocketCapability not found')) &&
+        (error.message.includes('WebSocketCapability.create') || error.message.includes('module WebSocketCapability not found')) &&
         commandNotFoundRegex.test(error.message)
       )) {
         throw error

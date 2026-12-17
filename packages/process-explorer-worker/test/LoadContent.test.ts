@@ -50,27 +50,24 @@ test('loadContent - refreshes and starts auto refresh', async () => {
   using _mockRendererRpc = RendererWorker.registerMockRpc({
     'ProcessExplorer.update': update,
   })
-  const listProcessesWithMemoryUsage = jest.fn(
-    (_rootPid: number, _includeElectronData: boolean) => [
-      {
-        cmd: 'main',
-        memory: 1,
-        name: 'main',
-        parentTreeId: 0,
-        pid: 1,
-        ppid: 0,
-        source: 'local' as const,
-        synthetic: false,
-        treeId: 1,
-      },
-    ],
-  )
+  const listProcessesWithMemoryUsage = jest.fn((_rootPid: number, _includeElectronData: boolean) => [
+    {
+      cmd: 'main',
+      memory: 1,
+      name: 'main',
+      parentTreeId: 0,
+      pid: 1,
+      ppid: 0,
+      source: 'local' as const,
+      synthetic: false,
+      treeId: 1,
+    },
+  ])
   const getMainProcessId = jest.fn(() => 1)
   ProcessExplorerModule.set(
     createMockRpc({
       commandMap: {
-        'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage':
-          listProcessesWithMemoryUsage,
+        'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': listProcessesWithMemoryUsage,
         'ProcessId.getMainProcessId': getMainProcessId,
       },
     }),

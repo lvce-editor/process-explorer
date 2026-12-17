@@ -38,10 +38,7 @@ const update = async (uid: number): Promise<void> => {
   }
 }
 
-export const start = (
-  uid: number,
-  interval: number = ProcessExplorerUpdateInterval.processExplorerUpdateInterval,
-): void => {
+export const start = (uid: number, interval: number = ProcessExplorerUpdateInterval.processExplorerUpdateInterval): void => {
   if (interval <= 0 || intervals.has(uid)) {
     return
   }

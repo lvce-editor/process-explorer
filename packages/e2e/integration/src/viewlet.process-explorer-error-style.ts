@@ -2,11 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer-error-style'
 
-export const test: Test = async ({ Command, expect, Locator }) => {
-  await Command.execute('Developer.openProcessExplorer')
+export const test: Test = async ({ Command, Developer, expect, Locator, ProcessExplorer }) => {
+  await Developer.openProcessExplorer()
   const table = Locator('.ProcessExplorerTable')
   await expect(table).toBeVisible()
-  await Command.execute('ProcessExplorer.setUpdateInterval', -1)
+  await ProcessExplorer.setUpdateInterval(-1)
   await Command.execute('ProcessExplorer.setError', {
     code: 'ERR_PROCESS_EXPLORER_TEST',
     message: 'Process explorer connection was closed',
@@ -18,9 +18,7 @@ export const test: Test = async ({ Command, expect, Locator }) => {
     await expect(error).toContainText('ERR_PROCESS_EXPLORER_TEST')
     await expect(error).toContainText('Process explorer connection was closed')
     await expect(icon).toBeVisible()
-    await expect(icon).toHaveClass(
-      'ProcessExplorerErrorIcon MaskIcon MaskIconError',
-    )
+    await expect(icon).toHaveClass('ProcessExplorerErrorIcon MaskIcon MaskIconError')
     await expect(icon).toHaveCSS('width', '48px')
     await expect(icon).toHaveCSS('height', '48px')
     await expect(table).toBeHidden()
@@ -36,8 +34,8 @@ export const test: Test = async ({ Command, expect, Locator }) => {
     await expect(error).toBeHidden()
     await expect(table).toBeVisible()
   } finally {
-    await Command.execute('ProcessExplorer.setUpdateInterval', 1000)
-    await Command.execute('ProcessExplorer.refresh')
+    await ProcessExplorer.setUpdateInterval(1000)
+    await ProcessExplorer.refresh()
   }
   await expect(error).toBeHidden()
   await expect(icon).toBeHidden()

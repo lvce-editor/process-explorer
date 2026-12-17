@@ -24,9 +24,7 @@ const getCopyMenuEntries = (focusedIndex: number): readonly MenuEntry[] => {
   ]
 }
 
-export const getMenuEntries = (
-  state: ProcessExplorerState,
-): readonly MenuEntry[] => {
+export const getMenuEntries = (state: ProcessExplorerState): readonly MenuEntry[] => {
   const { focusedIndex, visibleProcesses } = state
   const process = visibleProcesses[focusedIndex]
   if (!process) {
@@ -61,9 +59,7 @@ export const getMenuEntries = (
       command: 'ProcessExplorer.takeHeapSnapshot',
       flags: MenuItemFlags.None,
       id: 'takeHeapSnapshot',
-      label: isRenderer
-        ? MenuItemLabels.TakeRendererHeapSnapshot
-        : MenuItemLabels.TakeHeapSnapshot,
+      label: isRenderer ? MenuItemLabels.TakeRendererHeapSnapshot : MenuItemLabels.TakeHeapSnapshot,
     })
   }
   if (isRenderer) {
@@ -75,9 +71,6 @@ export const getMenuEntries = (
       label: MenuItemLabels.ShowWorkers,
     })
   }
-  menuEntries.push(
-    MenuEntrySeparator.menuEntrySeparator,
-    ...getCopyMenuEntries(focusedIndex),
-  )
+  menuEntries.push(MenuEntrySeparator.menuEntrySeparator, ...getCopyMenuEntries(focusedIndex))
   return menuEntries
 }

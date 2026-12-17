@@ -14,8 +14,7 @@ const spawn = jest.fn<
 })
 jest.unstable_mockModule('node:child_process', () => ({ spawn }))
 
-const E2eFixtureProcess =
-  await import('../src/parts/E2eFixtureProcess/E2eFixtureProcess.ts')
+const E2eFixtureProcess = await import('../src/parts/E2eFixtureProcess/E2eFixtureProcess.ts')
 
 test('createE2eFixtureProcess', () => {
   const unref = jest.fn()
@@ -63,9 +62,7 @@ test('createE2eFixtureProcess - missing pid', () => {
     unref,
   }))
 
-  expect(() =>
-    E2eFixtureProcess.createE2eFixtureProcess('test-marker'),
-  ).toThrow(new Error('Failed to create e2e fixture process'))
+  expect(() => E2eFixtureProcess.createE2eFixtureProcess('test-marker')).toThrow(new Error('Failed to create e2e fixture process'))
   expect(unref).toHaveBeenCalledTimes(1)
 })
 

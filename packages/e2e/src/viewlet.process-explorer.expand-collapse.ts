@@ -9,15 +9,9 @@ export const test: Test = async ({ expect, Locator, ProcessExplorer }) => {
   // arrange
   await ProcessExplorer.open()
   const table = Locator('.ProcessExplorerTable')
-  const expandableRow = Locator(
-    '.ProcessExplorerRow[aria-expanded="true"]',
-  ).nth(0)
-  const collapsedRow = Locator(
-    '.ProcessExplorerRow[aria-expanded="false"]',
-  ).nth(0)
-  const expandedRow = Locator('.ProcessExplorerRow[aria-expanded="true"]').nth(
-    0,
-  )
+  const expandableRow = Locator('.ProcessExplorerRow[aria-expanded="true"]').nth(0)
+  const collapsedRow = Locator('.ProcessExplorerRow[aria-expanded="false"]').nth(0)
+  const expandedRow = Locator('.ProcessExplorerRow[aria-expanded="true"]').nth(0)
   await expect(table).toBeVisible()
   await expect(expandableRow).toBeVisible()
 

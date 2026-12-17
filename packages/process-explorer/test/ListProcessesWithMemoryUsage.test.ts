@@ -14,15 +14,11 @@ test('listProcessesWithMemoryUsage - unix selector', async () => {
   if (process.platform === 'win32') {
     return
   }
-  const ListProcessesWithMemoryUsage =
-    await import('../src/parts/ListProcessesWithMemoryUsage/ListProcessesWithMemoryUsage.ts')
+  const ListProcessesWithMemoryUsage = await import('../src/parts/ListProcessesWithMemoryUsage/ListProcessesWithMemoryUsage.ts')
   RpcRegistry.setRpc(mockMainProcessRpc, RpcId.MainProcess)
 
-  const processes =
-    await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(process.pid)
+  const processes = await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(process.pid)
 
   expect(processes).toEqual(expect.any(Array))
-  expect(mockMainProcessRpc.invoke).toHaveBeenCalledWith(
-    'CreatePidMap.createPidMap',
-  )
+  expect(mockMainProcessRpc.invoke).toHaveBeenCalledWith('CreatePidMap.createPidMap')
 })

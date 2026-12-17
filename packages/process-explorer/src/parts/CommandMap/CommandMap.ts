@@ -10,17 +10,14 @@ import * as ProcessId from '../ProcessId/ProcessId.ts'
 import * as TakeHeapSnapshot from '../TakeHeapSnapshot/TakeHeapSnapshot.ts'
 
 export const commandMap = {
-  'HandleElectronMessagePort.handleElectronMessagePort':
-    HandleElectronMessagePort.handleElectronMessagePort,
+  'HandleElectronMessagePort.handleElectronMessagePort': HandleElectronMessagePort.handleElectronMessagePort,
   'HandleMessagePort.handleMessagePort': HandleMessagePort.handleMessagePort,
   'HandleSocket.handleSocket': HandleSocket.handleSocket,
   'HandleWebSocket.handleWebSocket': HandleWebSocket.handleWebSocket,
-  'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage':
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage,
+  'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage,
   'Process.createE2eFixtureProcess': E2eFixtureProcess.createE2eFixtureProcess,
   'Process.debugProcess': DebugProcess.debugProcess,
-  'Process.disposeE2eFixtureProcess':
-    E2eFixtureProcess.disposeE2eFixtureProcess,
+  'Process.disposeE2eFixtureProcess': E2eFixtureProcess.disposeE2eFixtureProcess,
   'Process.kill': KillProcess.killProcess,
   'Process.takeHeapSnapshot': TakeHeapSnapshot.takeHeapSnapshot,
   'ProcessId.getMainProcessId': ProcessId.getMainProcessId,

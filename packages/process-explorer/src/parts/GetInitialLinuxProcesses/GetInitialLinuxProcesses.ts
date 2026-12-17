@@ -1,7 +1,4 @@
-import type {
-  ProcessStatByPid,
-  ProcessStatsByParentPid,
-} from '../CreateLinuxProcessIndexes/CreateLinuxProcessIndexes.ts'
+import type { ProcessStatByPid, ProcessStatsByParentPid } from '../CreateLinuxProcessIndexes/CreateLinuxProcessIndexes.ts'
 import type { LinuxProcessStatWithDepth } from '../LinuxProcessStatWithDepth/LinuxProcessStatWithDepth.ts'
 
 export const getInitialLinuxProcesses = (

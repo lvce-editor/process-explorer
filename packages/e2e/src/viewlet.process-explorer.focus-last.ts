@@ -4,29 +4,19 @@ export const name = 'viewlet.process-explorer.focus-last'
 
 const defaultUpdateInterval = 1000
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  ProcessExplorer,
-}) => {
+export const test: Test = async ({ expect, Locator, ProcessExplorer }) => {
   // arrange
   await ProcessExplorer.open()
-  await Command.execute('ProcessExplorer.setUpdateInterval', -1)
+  await ProcessExplorer.setUpdateInterval(-1)
 
   try {
     // act
     await ProcessExplorer.focusLast()
 
     // assert
-    const focusedRow = Locator(
-      '.ProcessExplorerTableBody > .ProcessExplorerRow:last-child.ProcessExplorerRowFocused',
-    )
+    const focusedRow = Locator('.ProcessExplorerTableBody > .ProcessExplorerRow:last-child.ProcessExplorerRowFocused')
     await expect(focusedRow).toBeVisible()
   } finally {
-    await Command.execute(
-      'ProcessExplorer.setUpdateInterval',
-      defaultUpdateInterval,
-    )
+    await ProcessExplorer.setUpdateInterval(defaultUpdateInterval)
   }
 }

@@ -3,24 +3,16 @@ import { PlatformType } from '@lvce-editor/constants'
 import { createMockRpc } from '@lvce-editor/rpc'
 import { ErrorWorker, MainProcess } from '@lvce-editor/rpc-registry'
 
-const initializeProcessExplorer = jest.fn(
-  async (..._args: readonly unknown[]) => {},
-)
+const initializeProcessExplorer = jest.fn(async (..._args: readonly unknown[]) => {})
 
-jest.unstable_mockModule(
-  '../src/parts/InitializeProcessExplorer/InitializeProcessExplorer.ts',
-  () => ({
-    clear: jest.fn(),
-    initializeProcessExplorer,
-  }),
-)
+jest.unstable_mockModule('../src/parts/InitializeProcessExplorer/InitializeProcessExplorer.ts', () => ({
+  clear: jest.fn(),
+  initializeProcessExplorer,
+}))
 
-const { createDefaultState } =
-  await import('../src/parts/CreateDefaultState/CreateDefaultState.ts')
-const ProcessExplorerModule =
-  await import('../src/parts/ProcessExplorer/ProcessExplorer.ts')
-const RemoteProcessExplorer =
-  await import('../src/parts/RemoteProcessExplorer/RemoteProcessExplorer.ts')
+const { createDefaultState } = await import('../src/parts/CreateDefaultState/CreateDefaultState.ts')
+const ProcessExplorerModule = await import('../src/parts/ProcessExplorer/ProcessExplorer.ts')
+const RemoteProcessExplorer = await import('../src/parts/RemoteProcessExplorer/RemoteProcessExplorer.ts')
 const Refresh = await import('../src/parts/Refresh/Refresh.ts')
 
 interface DisposableMockRpc {
@@ -36,9 +28,7 @@ const setPerformance = (performance: unknown): void => {
   })
 }
 
-const registerErrorWorkerMock = (
-  commandMap: Record<string, unknown>,
-): DisposableMockRpc => {
+const registerErrorWorkerMock = (commandMap: Record<string, unknown>): DisposableMockRpc => {
   ErrorWorker.set(createMockRpc({ commandMap }))
   return {
     [Symbol.dispose](): void {
@@ -47,9 +37,7 @@ const registerErrorWorkerMock = (
   }
 }
 
-const registerProcessExplorerMock = (
-  commandMap: Record<string, unknown>,
-): DisposableMockRpc => {
+const registerProcessExplorerMock = (commandMap: Record<string, unknown>): DisposableMockRpc => {
   ProcessExplorerModule.set(createMockRpc({ commandMap }))
   return {
     [Symbol.dispose](): void {
@@ -58,9 +46,7 @@ const registerProcessExplorerMock = (
   }
 }
 
-const registerMainProcessMock = (
-  commandMap: Record<string, unknown>,
-): DisposableMockRpc => {
+const registerMainProcessMock = (commandMap: Record<string, unknown>): DisposableMockRpc => {
   MainProcess.set(createMockRpc({ commandMap }))
   return {
     [Symbol.dispose](): void {
@@ -69,9 +55,7 @@ const registerMainProcessMock = (
   }
 }
 
-const registerRemoteProcessExplorerMock = (
-  commandMap: Record<string, unknown>,
-): DisposableMockRpc => {
+const registerRemoteProcessExplorerMock = (commandMap: Record<string, unknown>): DisposableMockRpc => {
   RemoteProcessExplorer.set(createMockRpc({ commandMap }))
   return {
     [Symbol.dispose](): void {
@@ -153,13 +137,10 @@ test('refresh - web is unsupported', async () => {
 })
 
 test('refresh - success - remote', async () => {
-  const listProcessesWithMemoryUsage = jest.fn(
-    (..._args: readonly unknown[]) => processes,
-  )
+  const listProcessesWithMemoryUsage = jest.fn((..._args: readonly unknown[]) => processes)
   const getMainProcessId = jest.fn((..._args: readonly unknown[]) => 1)
   using _mockRpc = registerProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage':
-      listProcessesWithMemoryUsage,
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': listProcessesWithMemoryUsage,
     'ProcessId.getMainProcessId': getMainProcessId,
   })
   const result = await Refresh.refresh({
@@ -174,9 +155,7 @@ test('refresh - success - remote', async () => {
     initial: false,
     rootPid: 1,
   })
-  expect(result.visibleProcesses.map((process) => process.pid)).toEqual([
-    1, 2, 3,
-  ])
+  expect(result.visibleProcesses.map((process) => process.pid)).toEqual([1, 2, 3])
   expect(initializeProcessExplorer).toHaveBeenCalledWith(PlatformType.Remote)
   expect(getMainProcessId).toHaveBeenCalledWith({ includeElectronData: false })
   expect(listProcessesWithMemoryUsage).toHaveBeenCalledWith(1, false)
@@ -187,13 +166,10 @@ test('refresh - success - electron', async () => {
     2: 'shared-process',
   }
   const createPidMap = jest.fn(() => pidMap)
-  const listProcessesWithMemoryUsage = jest.fn(
-    (..._args: readonly unknown[]) => processes,
-  )
+  const listProcessesWithMemoryUsage = jest.fn((..._args: readonly unknown[]) => processes)
   const getMainProcessId = jest.fn((..._args: readonly unknown[]) => 1)
   using _mockRpc = registerProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage':
-      listProcessesWithMemoryUsage,
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': listProcessesWithMemoryUsage,
     'ProcessId.getMainProcessId': getMainProcessId,
   })
   using _mockMainProcessRpc = registerMainProcessMock({
@@ -204,9 +180,7 @@ test('refresh - success - electron', async () => {
     platform: PlatformType.Electron,
   })
 
-  expect(result.processes.find((process) => process.pid === 2)?.name).toBe(
-    'shared-process',
-  )
+  expect(result.processes.find((process) => process.pid === 2)?.name).toBe('shared-process')
   expect(result.rootPid).toBe(1)
   expect(initializeProcessExplorer).toHaveBeenCalledWith(PlatformType.Electron)
   expect(getMainProcessId).toHaveBeenCalledWith({ includeElectronData: true })
@@ -297,15 +271,11 @@ test('refresh - electron with remote workspace', async () => {
     },
   ]
   using _mockRpc = registerProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': jest.fn(
-      () => localProcesses,
-    ),
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': jest.fn(() => localProcesses),
     'ProcessId.getMainProcessId': jest.fn(() => 1),
   })
   using _mockRemoteRpc = registerRemoteProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': jest.fn(
-      () => remoteProcesses,
-    ),
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': jest.fn(() => remoteProcesses),
     'ProcessId.getMainProcessId': jest.fn(() => 1),
   })
   using _mockMainProcessRpc = registerMainProcessMock({
@@ -357,9 +327,7 @@ test('refresh - electron with remote workspace', async () => {
     collapsedPids: ['local:2'],
     platform: PlatformType.Electron,
   })
-  expect(
-    collapsedResult.visibleProcesses.map((process) => process.name),
-  ).toEqual([
+  expect(collapsedResult.visibleProcesses.map((process) => process.name)).toEqual([
     'Local',
     'main',
     'shared-process',
@@ -407,9 +375,7 @@ test('refresh - groups conceptual processes below shared process on electron', a
     },
   ]
   using _mockRpc = registerProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': jest.fn(
-      () => electronProcesses,
-    ),
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': jest.fn(() => electronProcesses),
     'ProcessId.getMainProcessId': jest.fn(() => 1),
   })
   using _mockMainProcessRpc = registerMainProcessMock({
@@ -422,9 +388,7 @@ test('refresh - groups conceptual processes below shared process on electron', a
   })
 
   expect(result.processes.find((process) => process.pid === 11)?.ppid).toBe(10)
-  expect(
-    result.visibleProcesses.map(({ depth, pid }) => ({ depth, pid })),
-  ).toEqual([
+  expect(result.visibleProcesses.map(({ depth, pid }) => ({ depth, pid }))).toEqual([
     { depth: 1, pid: 1 },
     { depth: 2, pid: 10 },
     { depth: 3, pid: 11 },
@@ -433,13 +397,10 @@ test('refresh - groups conceptual processes below shared process on electron', a
 })
 
 test('refresh - uses existing root pid', async () => {
-  const listProcessesWithMemoryUsage = jest.fn(
-    (..._args: readonly unknown[]) => processes,
-  )
+  const listProcessesWithMemoryUsage = jest.fn((..._args: readonly unknown[]) => processes)
   const getMainProcessId = jest.fn((..._args: readonly unknown[]) => 99)
   using _mockRpc = registerProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage':
-      listProcessesWithMemoryUsage,
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': listProcessesWithMemoryUsage,
     'ProcessId.getMainProcessId': getMainProcessId,
   })
   const result = await Refresh.refresh({
@@ -453,13 +414,10 @@ test('refresh - uses existing root pid', async () => {
 })
 
 test('refresh - reuses root pid after first refresh', async () => {
-  const listProcessesWithMemoryUsage = jest.fn(
-    (..._args: readonly unknown[]) => processes,
-  )
+  const listProcessesWithMemoryUsage = jest.fn((..._args: readonly unknown[]) => processes)
   const getMainProcessId = jest.fn((..._args: readonly unknown[]) => 1)
   using _mockRpc = registerProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage':
-      listProcessesWithMemoryUsage,
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': listProcessesWithMemoryUsage,
     'ProcessId.getMainProcessId': getMainProcessId,
   })
   const firstResult = await Refresh.refresh(createDefaultState())
@@ -489,13 +447,10 @@ test('refresh - includes frontend memory usage', async () => {
       bytes: 100,
     })),
   })
-  const listProcessesWithMemoryUsage = jest.fn(
-    (..._args: readonly unknown[]) => processes,
-  )
+  const listProcessesWithMemoryUsage = jest.fn((..._args: readonly unknown[]) => processes)
   const getMainProcessId = jest.fn((..._args: readonly unknown[]) => 1)
   using _mockRpc = registerProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage':
-      listProcessesWithMemoryUsage,
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': listProcessesWithMemoryUsage,
     'ProcessId.getMainProcessId': getMainProcessId,
   })
   const result = await Refresh.refresh({
@@ -503,22 +458,15 @@ test('refresh - includes frontend memory usage', async () => {
     includeFrontendMemoryUsage: true,
   })
 
-  expect(result.processes.map((process) => process.pid)).toEqual([
-    1, 2, 3, 4, -1, -2,
-  ])
-  expect(result.visibleProcesses.map((process) => process.pid)).toEqual([
-    1, 2, 3, -1, -2,
-  ])
+  expect(result.processes.map((process) => process.pid)).toEqual([1, 2, 3, 4, -1, -2])
+  expect(result.visibleProcesses.map((process) => process.pid)).toEqual([1, 2, 3, -1, -2])
 })
 
 test('refresh - no visible processes', async () => {
-  const listProcessesWithMemoryUsage = jest.fn(
-    (..._args: readonly unknown[]) => [],
-  )
+  const listProcessesWithMemoryUsage = jest.fn((..._args: readonly unknown[]) => [])
   const getMainProcessId = jest.fn((..._args: readonly unknown[]) => 1)
   using _mockRpc = registerProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage':
-      listProcessesWithMemoryUsage,
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': listProcessesWithMemoryUsage,
     'ProcessId.getMainProcessId': getMainProcessId,
   })
   const result = await Refresh.refresh(createDefaultState())
@@ -528,13 +476,10 @@ test('refresh - no visible processes', async () => {
 })
 
 test('refresh - clamps focused index', async () => {
-  const listProcessesWithMemoryUsage = jest.fn(
-    (..._args: readonly unknown[]) => processes,
-  )
+  const listProcessesWithMemoryUsage = jest.fn((..._args: readonly unknown[]) => processes)
   const getMainProcessId = jest.fn((..._args: readonly unknown[]) => 1)
   using _mockRpc = registerProcessExplorerMock({
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage':
-      listProcessesWithMemoryUsage,
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': listProcessesWithMemoryUsage,
     'ProcessId.getMainProcessId': getMainProcessId,
   })
   const result = await Refresh.refresh({
@@ -629,47 +574,42 @@ test('refresh - non error prepare fails', async () => {
 
 // A legacy collector may still send friendly names. Command metadata is the
 // source of truth, and the remote root must not inherit local Electron labels.
-test.each(['legacy label', 'node /tmp/language-server/zls'])(
-  'refresh - names remote records from commands (%s)',
-  async (name) => {
-    const remoteProcesses = [
-      {
-        cmd: 'node remote-main.js',
-        memory: 123,
-        name,
-        parentTreeId: 0,
-        pid: 50,
-        ppid: 0,
-        source: 'local' as const,
-        synthetic: false,
-        treeId: 50,
-      },
-      {
-        cmd: 'node /tmp/language-server/zls',
-        memory: 456,
-        name,
-        parentTreeId: 50,
-        pid: 51,
-        ppid: 50,
-        source: 'local' as const,
-        synthetic: false,
-        treeId: 51,
-      },
-    ]
-    using _mockRpc = registerProcessExplorerMock({
-      'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': jest.fn(
-        () => remoteProcesses,
-      ),
-      'ProcessId.getMainProcessId': jest.fn(() => 50),
-    })
-    const result = await Refresh.refresh({
-      ...createDefaultState(),
-      platform: PlatformType.Remote,
-    })
-    expect(result.processes).toEqual([
-      { ...remoteProcesses[0], name: 'main' },
-      { ...remoteProcesses[1], name: 'Zig Language Server' },
-    ])
-    expect(remoteProcesses.map((process) => process.name)).toEqual([name, name])
-  },
-)
+test.each(['legacy label', 'node /tmp/language-server/zls'])('refresh - names remote records from commands (%s)', async (name) => {
+  const remoteProcesses = [
+    {
+      cmd: 'node remote-main.js',
+      memory: 123,
+      name,
+      parentTreeId: 0,
+      pid: 50,
+      ppid: 0,
+      source: 'local' as const,
+      synthetic: false,
+      treeId: 50,
+    },
+    {
+      cmd: 'node /tmp/language-server/zls',
+      memory: 456,
+      name,
+      parentTreeId: 50,
+      pid: 51,
+      ppid: 50,
+      source: 'local' as const,
+      synthetic: false,
+      treeId: 51,
+    },
+  ]
+  using _mockRpc = registerProcessExplorerMock({
+    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage': jest.fn(() => remoteProcesses),
+    'ProcessId.getMainProcessId': jest.fn(() => 50),
+  })
+  const result = await Refresh.refresh({
+    ...createDefaultState(),
+    platform: PlatformType.Remote,
+  })
+  expect(result.processes).toEqual([
+    { ...remoteProcesses[0], name: 'main' },
+    { ...remoteProcesses[1], name: 'Zig Language Server' },
+  ])
+  expect(remoteProcesses.map((process) => process.name)).toEqual([name, name])
+})

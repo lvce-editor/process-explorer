@@ -3,13 +3,9 @@ import * as ListProcessesWithMemoryUsageIpc from '../src/parts/ListProcessesWith
 import * as ListProcessesWithMemoryUsage from '../src/parts/ListProcessesWithMemoryUsage/ListProcessesWithMemoryUsage.ts'
 
 test('name', () => {
-  expect(ListProcessesWithMemoryUsageIpc.name).toBe(
-    'ListProcessesWithMemoryUsage',
-  )
+  expect(ListProcessesWithMemoryUsageIpc.name).toBe('ListProcessesWithMemoryUsage')
 })
 
 test('Commands', () => {
-  expect(
-    ListProcessesWithMemoryUsageIpc.Commands.listProcessesWithMemoryUsage,
-  ).toBe(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage)
+  expect(ListProcessesWithMemoryUsageIpc.Commands.listProcessesWithMemoryUsage).toBe(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage)
 })

@@ -1,7 +1,4 @@
-import type {
-  DisplayNameCache,
-  DisplayNameCacheEntry,
-} from '../DisplayNameCache/DisplayNameCache.ts'
+import type { DisplayNameCache, DisplayNameCacheEntry } from '../DisplayNameCache/DisplayNameCache.ts'
 import * as ConfiguredProcessNames from '../ConfiguredProcessNames/ConfiguredProcessNames.ts'
 import * as GetFallbackPatternName from '../GetFallbackPatternName/GetFallbackPatternName.ts'
 import * as GetPatternName from '../GetPatternName/GetPatternName.ts'
@@ -14,8 +11,7 @@ const getCacheEntry = (cmd: string): DisplayNameCacheEntry => {
   if (patternName) {
     return { name: patternName, usesPidMap: false }
   }
-  const configuredProcessName =
-    ConfiguredProcessNames.getConfiguredProcessName(cmd)
+  const configuredProcessName = ConfiguredProcessNames.getConfiguredProcessName(cmd)
   if (configuredProcessName) {
     return { name: configuredProcessName, usesPidMap: false }
   }
@@ -46,16 +42,10 @@ export const getName = (
   return entry.name
 }
 
-export const trimCache = (
-  displayNameCache: DisplayNameCache,
-): DisplayNameCache => {
+export const trimCache = (displayNameCache: DisplayNameCache): DisplayNameCache => {
   const keys = Object.keys(displayNameCache)
   if (keys.length <= maxDisplayNameCacheSize) {
     return displayNameCache
   }
-  return Object.fromEntries(
-    keys
-      .slice(keys.length - maxDisplayNameCacheSize)
-      .map((key) => [key, displayNameCache[key]]),
-  )
+  return Object.fromEntries(keys.slice(keys.length - maxDisplayNameCacheSize).map((key) => [key, displayNameCache[key]]))
 }

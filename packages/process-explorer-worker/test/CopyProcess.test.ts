@@ -45,9 +45,7 @@ test('copyProcess - focused process', async () => {
   const state = createState(1)
   const result = await CopyProcess.copyProcess(state)
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([
-    ['ClipBoard.writeText', 'child\t2\t1.5 kB'],
-  ])
+  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'child\t2\t1.5 kB']])
 })
 
 test('copyProcess - explicit index', async () => {

@@ -58,9 +58,7 @@ test('handleDoubleClick toggles process', () => {
     rootPid: 1,
     visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [], 1),
   }
-  expect(HandleDoubleClick.handleDoubleClick(state, 0).collapsedPids).toEqual([
-    1,
-  ])
+  expect(HandleDoubleClick.handleDoubleClick(state, 0).collapsedPids).toEqual([1])
 })
 
 test('handleDoubleClick - default index', () => {
@@ -84,7 +82,5 @@ test('handleDoubleClick - string index', () => {
     visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [], 1),
   }
 
-  expect(HandleDoubleClick.handleDoubleClick(state, '0').collapsedPids).toEqual(
-    [1],
-  )
+  expect(HandleDoubleClick.handleDoubleClick(state, '0').collapsedPids).toEqual([1])
 })

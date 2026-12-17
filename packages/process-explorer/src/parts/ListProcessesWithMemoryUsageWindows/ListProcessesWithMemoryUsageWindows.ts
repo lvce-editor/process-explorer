@@ -18,22 +18,14 @@ export const listProcessesWithMemoryUsage = async ({
   try {
     const processList = await GetWindowsProcessList.getProcessList(
       rootPid,
-      WindowsProcessTreeDataFlag.CommandLine |
-        WindowsProcessTreeDataFlag.Memory,
+      WindowsProcessTreeDataFlag.CommandLine | WindowsProcessTreeDataFlag.Memory,
     )
     if (!processList) {
       throw new VError(`Root process ${rootPid} not found`)
     }
-    const pidMap =
-      electronPidMap ??
-      (includeElectronData ? await CreatePidMap.createPidMap() : {})
-    const completeProcessList =
-      await AddWindowsProcessCpuUsage.addCpuUsage(processList)
-    const result = ToResult.toResult(
-      completeProcessList as ReadonlyArray<Readonly<CompleteProcessInfo>>,
-      rootPid,
-      pidMap,
-    )
+    const pidMap = electronPidMap ?? (includeElectronData ? await CreatePidMap.createPidMap() : {})
+    const completeProcessList = await AddWindowsProcessCpuUsage.addCpuUsage(processList)
+    const result = ToResult.toResult(completeProcessList as ReadonlyArray<Readonly<CompleteProcessInfo>>, rootPid, pidMap)
     return result
   } catch (error) {
     throw new VError(error, `Failed to list processes`)

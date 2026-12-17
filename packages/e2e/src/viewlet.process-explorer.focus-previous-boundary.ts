@@ -4,15 +4,10 @@ export const name = 'viewlet.process-explorer.focus-previous-boundary'
 
 const defaultUpdateInterval = 1000
 
-export const test: Test = async ({
-  Command,
-  expect,
-  Locator,
-  ProcessExplorer,
-}) => {
+export const test: Test = async ({ expect, Locator, ProcessExplorer }) => {
   // arrange
   await ProcessExplorer.open()
-  await Command.execute('ProcessExplorer.setUpdateInterval', -1)
+  await ProcessExplorer.setUpdateInterval(-1)
 
   try {
     await ProcessExplorer.focusFirst()
@@ -24,9 +19,6 @@ export const test: Test = async ({
     const focusedRow = Locator('.ProcessExplorerRowFocused[data-index="0"]')
     await expect(focusedRow).toBeVisible()
   } finally {
-    await Command.execute(
-      'ProcessExplorer.setUpdateInterval',
-      defaultUpdateInterval,
-    )
+    await ProcessExplorer.setUpdateInterval(defaultUpdateInterval)
   }
 }

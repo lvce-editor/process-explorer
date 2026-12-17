@@ -7,8 +7,6 @@ export const toResult = (
   rootPid: number,
   pidMap: Readonly<Record<number, string>>,
 ): readonly ProcessItem[] => {
-  const results = Array.from(completeProcessList, (item) =>
-    ToResultItem.toResultItem(item, rootPid, pidMap),
-  )
+  const results = Array.from(completeProcessList, (item) => ToResultItem.toResultItem(item, rootPid, pidMap))
   return results
 }

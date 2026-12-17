@@ -131,10 +131,7 @@ test('getMenuEntries - local renderer process', () => {
     ...createDefaultState(),
     focusedIndex: 1,
     visibleProcesses: GetVisibleProcesses.getVisibleProcesses(
-      [
-        processes[0],
-        { ...processes[1], cmd: 'electron --type=renderer', name: 'renderer' },
-      ],
+      [processes[0], { ...processes[1], cmd: 'electron --type=renderer', name: 'renderer' }],
       [],
       1,
     ),

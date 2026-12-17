@@ -6,10 +6,7 @@ interface ListenOptions {
   readonly [key: string]: unknown
 }
 
-export const listen = async ({
-  method,
-  ...params
-}: ListenOptions): Promise<Rpc> => {
+export const listen = async ({ method, ...params }: ListenOptions): Promise<Rpc> => {
   const create = IpcChildModule.getModule(method)
   const rpc = await create(params)
   return rpc

@@ -89,9 +89,7 @@ test('renderItems - populated table', () => {
       title: 'node child.js',
     }),
   )
-  const nameHeader = result[2].find(
-    (node: VirtualDomNode) => node.className === 'ProcessExplorerHeaderCell',
-  )
+  const nameHeader = result[2].find((node: VirtualDomNode) => node.className === 'ProcessExplorerHeaderCell')
   expect(nameHeader).not.toHaveProperty('width')
 })
 
@@ -119,9 +117,7 @@ test('renderItems - widens the name column for a web contents view process', () 
     ),
   }
   const result = RenderItems.renderItems(createDefaultState(), state)
-  const headers = result[2].filter(
-    (node: VirtualDomNode) => node.className === 'ProcessExplorerHeaderCell',
-  )
+  const headers = result[2].filter((node: VirtualDomNode) => node.className === 'ProcessExplorerHeaderCell')
 
   expect(headers).toHaveLength(2)
   expect(result[2]).toContainEqual(
@@ -136,11 +132,7 @@ test('renderItems - collapsed row', () => {
     ...createDefaultState(),
     focusedIndex: 1,
     initial: false,
-    visibleProcesses: GetVisibleProcesses.getVisibleProcesses(
-      processes,
-      [2],
-      1,
-    ),
+    visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [2], 1),
   }
   const result = RenderItems.renderItems(createDefaultState(), state)
 
@@ -204,24 +196,14 @@ test('renderItems - aligns leaf and expandable siblings', () => {
   const state = {
     ...createDefaultState(),
     initial: false,
-    visibleProcesses: GetVisibleProcesses.getVisibleProcesses(
-      zygoteProcesses,
-      [],
-      1,
-    ),
+    visibleProcesses: GetVisibleProcesses.getVisibleProcesses(zygoteProcesses, [], 1),
   }
   const result = RenderItems.renderItems(createDefaultState(), state)
   const leafZygoteNameCell = result[2].find(
-    (node: VirtualDomNode) =>
-      node.className ===
-        'ProcessExplorerCell ProcessExplorerNameCell ProcessExplorerIndent-2' &&
-      node['data-index'] === 1,
+    (node: VirtualDomNode) => node.className === 'ProcessExplorerCell ProcessExplorerNameCell ProcessExplorerIndent-2' && node['data-index'] === 1,
   )
   const expandableZygoteNameCell = result[2].find(
-    (node: VirtualDomNode) =>
-      node.className ===
-        'ProcessExplorerCell ProcessExplorerNameCell ProcessExplorerIndent-2' &&
-      node['data-index'] === 2,
+    (node: VirtualDomNode) => node.className === 'ProcessExplorerCell ProcessExplorerNameCell ProcessExplorerIndent-2' && node['data-index'] === 2,
   )
 
   expect(leafZygoteNameCell).not.toHaveProperty('paddingLeft')
@@ -233,11 +215,7 @@ test('renderItems - initial is empty', () => {
     ...createDefaultState(),
     initial: true,
   }
-  expect(RenderItems.renderItems(createDefaultState(), state)).toEqual([
-    ViewletCommand.SetDom2,
-    1,
-    [],
-  ])
+  expect(RenderItems.renderItems(createDefaultState(), state)).toEqual([ViewletCommand.SetDom2, 1, []])
 })
 
 test('renderItems - error only', () => {
@@ -382,12 +360,8 @@ test('renderItems - ssh name keeps the full command as its hover title', () => {
     ),
   }
   const result = RenderItems.renderItems(createDefaultState(), state)
-  expect(result[2]).toContainEqual(
-    expect.objectContaining({ className: 'ProcessExplorerRow', title: cmd }),
-  )
-  expect(result[2]).toContainEqual(
-    expect.objectContaining({ text: 'ssh', type: VirtualDomElements.Text }),
-  )
+  expect(result[2]).toContainEqual(expect.objectContaining({ className: 'ProcessExplorerRow', title: cmd }))
+  expect(result[2]).toContainEqual(expect.objectContaining({ text: 'ssh', type: VirtualDomElements.Text }))
 })
 
 test('connection error offers a native keyboard-operable retry button', () => {
@@ -404,7 +378,5 @@ test('connection error offers a native keyboard-operable retry button', () => {
       type: VirtualDomElements.Button,
     }),
   )
-  expect(dom).toContainEqual(
-    expect.objectContaining({ text: 'Retry connection' }),
-  )
+  expect(dom).toContainEqual(expect.objectContaining({ text: 'Retry connection' }))
 })

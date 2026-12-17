@@ -2,20 +2,12 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer.take-heap-snapshot'
 
-const isWebKit =
-  navigator.userAgent.includes('AppleWebKit') &&
-  !navigator.userAgent.includes('Chrome')
+const isWebKit = navigator.userAgent.includes('AppleWebKit') && !navigator.userAgent.includes('Chrome')
 
 // The fixture requires the Unix Node.js inspector signal used to take snapshots.
 export const skip = navigator.platform === 'Win32'
 
-export const test: Test = async ({
-  Command,
-  ContextMenu,
-  expect,
-  Locator,
-  ProcessExplorer,
-}) => {
+export const test: Test = async ({ Command, ContextMenu, expect, Locator, ProcessExplorer }) => {
   await ProcessExplorer.open()
   const marker = `process-explorer-e2e-heap-snapshot-${Date.now()}`
 

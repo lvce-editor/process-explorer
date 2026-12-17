@@ -8,9 +8,7 @@ const hasError = (state: ProcessExplorerState): boolean => {
   return Boolean(errorCode || errorMessage || errorCodeFrame || errorStack)
 }
 
-export const loadContent = async (
-  state: ProcessExplorerState,
-): Promise<LoadContentResult<ProcessExplorerState>> => {
+export const loadContent = async (state: ProcessExplorerState): Promise<LoadContentResult<ProcessExplorerState>> => {
   const newState = await Refresh.refresh(state)
   if (!hasError(newState) && !newState.message) {
     AutoRefresh.start(newState.uid, newState.updateInterval)

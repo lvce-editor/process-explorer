@@ -36,9 +36,7 @@ export default defineConfig([
     },
   },
   {
-    files: [
-      'packages/process-explorer-worker/src/parts/LaunchProcessExplorerNode/LaunchProcessExplorerNode.ts',
-    ],
+    files: ['packages/process-explorer-worker/src/parts/LaunchProcessExplorerNode/LaunchProcessExplorerNode.ts'],
     rules: {
       'virtual-dom/no-object-attribute-values': 'off',
     },

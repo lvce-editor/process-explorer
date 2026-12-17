@@ -20,10 +20,7 @@ const getParentProcessIdUnix = async (pid: number): Promise<number> => {
 
 const getParentProcessIdWindows = async (pid: number): Promise<number> => {
   // Concurrent snapshots share their data flags in windows-process-tree.
-  const processes = await GetWindowsProcessList.getProcessList(
-    pid,
-    WindowsProcessTreeDataFlag.CommandLine | WindowsProcessTreeDataFlag.Memory,
-  )
+  const processes = await GetWindowsProcessList.getProcessList(pid, WindowsProcessTreeDataFlag.CommandLine | WindowsProcessTreeDataFlag.Memory)
   return processes?.[0]?.ppid || 0
 }
 
@@ -34,9 +31,7 @@ const getParentProcessId = async (pid: number): Promise<number> => {
   return getParentProcessIdUnix(pid)
 }
 
-const getRemoteRootProcessId = async (
-  childProcessId = process.ppid,
-): Promise<number> => {
+const getRemoteRootProcessId = async (childProcessId = process.ppid): Promise<number> => {
   try {
     const parentProcessId = await getParentProcessId(childProcessId)
     return parentProcessId || process.ppid
@@ -50,10 +45,7 @@ interface GetMainProcessIdOptions {
   readonly includeElectronData?: boolean
 }
 
-export const getMainProcessId = ({
-  childProcessId = process.ppid,
-  includeElectronData = true,
-}: GetMainProcessIdOptions = {}): Promise<number> => {
+export const getMainProcessId = ({ childProcessId = process.ppid, includeElectronData = true }: GetMainProcessIdOptions = {}): Promise<number> => {
   if (includeElectronData) {
     return Promise.resolve(process.ppid)
   }

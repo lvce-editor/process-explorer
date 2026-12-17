@@ -11,10 +11,7 @@ interface InspectorTarget {
 const maxAttempts = 50
 const retryDelay = 100
 
-export const getInspectorWebSocketUrlAtPort = async (
-  pid: number,
-  port: number,
-): Promise<string> => {
+export const getInspectorWebSocketUrlAtPort = async (pid: number, port: number): Promise<string> => {
   try {
     const response = await fetch(`http://127.0.0.1:${port}/json/list`, {
       signal: AbortSignal.timeout(500),
@@ -35,8 +32,7 @@ export const getInspectorWebSocketUrlAtPort = async (
       if (title.endsWith(pidSuffix)) {
         return webSocketDebuggerUrl
       }
-      const inspectorPid =
-        await GetInspectorProcessId.getInspectorProcessId(webSocketDebuggerUrl)
+      const inspectorPid = await GetInspectorProcessId.getInspectorProcessId(webSocketDebuggerUrl)
       if (inspectorPid === pid) {
         return webSocketDebuggerUrl
       }
@@ -47,19 +43,12 @@ export const getInspectorWebSocketUrlAtPort = async (
   }
 }
 
-export const getInspectorWebSocketUrl = async (
-  pid: number,
-  command: string,
-): Promise<string> => {
-  const commandPorts =
-    GetInspectorPortsFromCommand.getInspectorPortsFromCommand(command)
+export const getInspectorWebSocketUrl = async (pid: number, command: string): Promise<string> => {
+  const commandPorts = GetInspectorPortsFromCommand.getInspectorPortsFromCommand(command)
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const listeningPorts =
-      await GetProcessListeningPorts.getProcessListeningPorts(pid)
+    const listeningPorts = await GetProcessListeningPorts.getProcessListeningPorts(pid)
     const ports = new Set([...commandPorts, ...listeningPorts])
-    const urls = await Promise.all(
-      Array.from(ports, (port) => getInspectorWebSocketUrlAtPort(pid, port)),
-    )
+    const urls = await Promise.all(Array.from(ports, (port) => getInspectorWebSocketUrlAtPort(pid, port)))
     const url = urls.find(Boolean)
     if (url) {
       return url

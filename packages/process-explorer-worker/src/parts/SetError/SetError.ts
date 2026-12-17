@@ -43,18 +43,12 @@ const toError = (rawError: unknown): unknown => {
   return error
 }
 
-export const setError = async (
-  state: ProcessExplorerState,
-  rawError: unknown,
-): Promise<ProcessExplorerState> => {
+export const setError = async (state: ProcessExplorerState, rawError: unknown): Promise<ProcessExplorerState> => {
   const error = toError(rawError)
   const prettyError = await PrepareError.prepareError(error)
   return {
     ...state,
-    errorCode: GetErrorCode.getErrorCode(
-      error,
-      ErrorCodes.ProcessExplorerError,
-    ),
+    errorCode: GetErrorCode.getErrorCode(error, ErrorCodes.ProcessExplorerError),
     errorCodeFrame: prettyError.codeFrame || '',
     errorMessage: prettyError.message || PrepareError.getErrorMessage(error),
     errorStack: prettyError.stack || '',

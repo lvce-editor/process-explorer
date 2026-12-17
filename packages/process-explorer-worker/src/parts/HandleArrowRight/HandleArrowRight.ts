@@ -3,9 +3,7 @@ import * as FocusIndex from '../FocusIndex/FocusIndex.ts'
 import * as ProcessFlag from '../ProcessFlag/ProcessFlag.ts'
 import * as ToggleIndex from '../ToggleIndex/ToggleIndex.ts'
 
-export const handleArrowRight = (
-  state: ProcessExplorerState,
-): ProcessExplorerState => {
+export const handleArrowRight = (state: ProcessExplorerState): ProcessExplorerState => {
   const { focusedIndex, visibleProcesses } = state
   const process = visibleProcesses[focusedIndex]
   if (!process) {
@@ -15,11 +13,7 @@ export const handleArrowRight = (
     return ToggleIndex.toggleIndex(state, focusedIndex)
   }
   const nextProcess = visibleProcesses[focusedIndex + 1]
-  if (
-    nextProcess &&
-    process.flags === ProcessFlag.Expanded &&
-    nextProcess.depth > process.depth
-  ) {
+  if (nextProcess && process.flags === ProcessFlag.Expanded && nextProcess.depth > process.depth) {
     return FocusIndex.focusIndex(state, focusedIndex + 1)
   }
   return state

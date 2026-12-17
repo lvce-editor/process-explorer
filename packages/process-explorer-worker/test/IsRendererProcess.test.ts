@@ -25,10 +25,7 @@ const createProcess = (
   treeId: 1,
 })
 
-test.each([
-  'webcontentsview, soundcloud.com',
-  'webcontents-view / soundcloud.com',
-])('isRendererProcess - web contents view (%s)', (name) => {
+test.each(['webcontentsview, soundcloud.com', 'webcontents-view / soundcloud.com'])('isRendererProcess - web contents view (%s)', (name) => {
   expect(IsRendererProcess.isRendererProcess(createProcess(name))).toBe(true)
 })
 

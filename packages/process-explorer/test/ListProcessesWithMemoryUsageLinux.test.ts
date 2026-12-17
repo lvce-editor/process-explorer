@@ -6,17 +6,14 @@ beforeEach(() => {
 })
 
 const readdirSync = jest.fn(() => ['10', '20', '30', 'self'])
-const readFileSync = jest.fn((path: string, encoding: 'utf8') =>
-  actualReadFileSync(path, encoding),
-)
+const readFileSync = jest.fn((path: string, encoding: 'utf8') => actualReadFileSync(path, encoding))
 jest.unstable_mockModule('node:fs', () => ({ readdirSync, readFileSync }))
 
 jest.unstable_mockModule('node:path', () => ({
   join: (...parts: readonly string[]): string => parts.join('/'),
 }))
 
-const ListProcessesWithMemoryUsage =
-  await import('../src/parts/ListProcessesWithMemoryUsageLinux/ListProcessesWithMemoryUsageLinux.ts')
+const ListProcessesWithMemoryUsage = await import('../src/parts/ListProcessesWithMemoryUsageLinux/ListProcessesWithMemoryUsageLinux.ts')
 
 class NodeError extends Error {
   code: string
@@ -27,12 +24,7 @@ class NodeError extends Error {
   }
 }
 
-const createStat = (
-  pid: number,
-  command: string,
-  ppid: number,
-  residentPages: number,
-): string => {
+const createStat = (pid: number, command: string, ppid: number, residentPages: number): string => {
   const fields = ['S', String(ppid)]
   for (let index = 0; index < 19; index++) {
     fields.push('0')
@@ -91,9 +83,7 @@ test('listProcessesWithMemoryUsage - uses the process name when cmdline is empty
     return ''
   })
 
-  await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {}),
-  ).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toEqual([
     {
       cmd: 'kernel worker',
       depth: 1,
@@ -117,9 +107,7 @@ test('listProcessesWithMemoryUsage - falls back to RSS when PSS is unavailable',
     throw new NodeError('EACCES')
   })
 
-  await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {}),
-  ).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toEqual([
     {
       cmd: 'main',
       depth: 1,
@@ -143,9 +131,7 @@ test('listProcessesWithMemoryUsage - ignores a process that exits while reading 
     throw new NodeError('ENOENT')
   })
 
-  await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {}),
-  ).resolves.toHaveLength(1)
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toHaveLength(1)
 })
 
 test('listProcessesWithMemoryUsage - ignores a process that exits while reading cmdline', async () => {
@@ -157,16 +143,12 @@ test('listProcessesWithMemoryUsage - ignores a process that exits while reading 
     throw new NodeError('ESRCH')
   })
 
-  await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {}),
-  ).resolves.toEqual([])
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toEqual([])
 })
 
 test('listProcessesWithMemoryUsage - rejects an invalid stat file', async () => {
   readdirSync.mockReturnValue(['10'])
   readFileSync.mockReturnValue('invalid')
 
-  await expect(
-    ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {}),
-  ).rejects.toThrow('Invalid process stat')
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).rejects.toThrow('Invalid process stat')
 })

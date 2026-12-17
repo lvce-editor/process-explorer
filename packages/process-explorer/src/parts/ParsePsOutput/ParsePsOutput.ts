@@ -7,11 +7,7 @@ import * as ListProcessGetName from '../ListProcessGetName/ListProcessGetName.ts
 import * as ParsePsOutputLine from '../ParsePsOutputLine/ParsePsOutputLine.ts'
 import * as SplitLines from '../SplitLines/SplitLines.ts'
 
-export const parsePsOutput = (
-  stdout: string,
-  rootPid: number,
-  pidMap: Readonly<Record<number, string>>,
-): readonly ParsedProcessItem[] => {
+export const parsePsOutput = (stdout: string, rootPid: number, pidMap: Readonly<Record<number, string>>): readonly ParsedProcessItem[] => {
   Assert.string(stdout)
   Assert.number(rootPid)
   Assert.object(pidMap)

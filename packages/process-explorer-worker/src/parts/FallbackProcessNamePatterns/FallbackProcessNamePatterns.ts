@@ -1,9 +1,7 @@
 import type { ProcessNamePattern } from '../ProcessNamePattern/ProcessNamePattern.ts'
 
-const networkServiceRE =
-  /(?:^|\s)--utility-sub-type=network\.mojom\.NetworkService(?:\s|$)/
-const audioServiceRE =
-  /(?:^|\s)--utility-sub-type=audio\.mojom\.AudioService(?:\s|$)/
+const networkServiceRE = /(?:^|\s)--utility-sub-type=network\.mojom\.NetworkService(?:\s|$)/
+const audioServiceRE = /(?:^|\s)--utility-sub-type=audio\.mojom\.AudioService(?:\s|$)/
 
 export const fallbackProcessNamePatterns: readonly ProcessNamePattern[] = [
   {
@@ -11,13 +9,11 @@ export const fallbackProcessNamePatterns: readonly ProcessNamePattern[] = [
     name: 'renderer',
   },
   {
-    matches: (cmd) =>
-      cmd.includes('--type=utility') && audioServiceRE.test(cmd),
+    matches: (cmd) => cmd.includes('--type=utility') && audioServiceRE.test(cmd),
     name: 'audio utility process',
   },
   {
-    matches: (cmd) =>
-      cmd.includes('--type=utility') && networkServiceRE.test(cmd),
+    matches: (cmd) => cmd.includes('--type=utility') && networkServiceRE.test(cmd),
     name: 'utility-network-service',
   },
   {

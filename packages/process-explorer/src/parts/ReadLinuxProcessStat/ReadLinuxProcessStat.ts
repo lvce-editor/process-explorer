@@ -6,9 +6,7 @@ import * as ParseLinuxProcessStat from '../ParseLinuxProcessStat/ParseLinuxProce
 
 const processDirectory = '/proc'
 
-export const readLinuxProcessStat = (
-  pid: string,
-): LinuxProcessStat | undefined => {
+export const readLinuxProcessStat = (pid: string): LinuxProcessStat | undefined => {
   try {
     const content = readFileSync(join(processDirectory, pid, 'stat'), 'utf8')
     return ParseLinuxProcessStat.parseLinuxProcessStat(content)

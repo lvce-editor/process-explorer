@@ -2,17 +2,9 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.process-explorer.copy-all'
 
-const copiedTableRegex =
-  /^Name\tPID\tMemory\n[^\t\n]+\t\d+\t\d+(\.\d)? [kMGT]?B(\n|$)/
+const copiedTableRegex = /^Name\tPID\tMemory\n[^\t\n]+\t\d+\t\d+(\.\d)? [kMGT]?B(\n|$)/
 
-export const test: Test = async ({
-  ClipBoard,
-  Command,
-  ContextMenu,
-  expect,
-  Locator,
-  ProcessExplorer,
-}) => {
+export const test: Test = async ({ ClipBoard, Command, ContextMenu, expect, Locator, ProcessExplorer }) => {
   // arrange
   await ClipBoard.enableMemoryClipBoard()
   await ProcessExplorer.open()

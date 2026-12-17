@@ -1,10 +1,7 @@
 import type { ProcessExplorerState } from '../ProcessExplorerState/ProcessExplorerState.ts'
 import * as ProcessExplorerStates from '../ProcessExplorerStates/ProcessExplorerStates.ts'
 
-const applyComponentState = (
-  currentState: ProcessExplorerState,
-  state: ProcessExplorerState,
-): ProcessExplorerState => {
+const applyComponentState = (currentState: ProcessExplorerState, state: ProcessExplorerState): ProcessExplorerState => {
   if (!state || typeof state !== 'object' || Array.isArray(state)) {
     throw new TypeError('Process Explorer state must be an object')
   }
@@ -16,5 +13,4 @@ const applyComponentState = (
   return state
 }
 
-export const setComponentState =
-  ProcessExplorerStates.wrapCommand(applyComponentState)
+export const setComponentState = ProcessExplorerStates.wrapCommand(applyComponentState)

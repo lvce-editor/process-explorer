@@ -170,7 +170,5 @@ test('parsePsOutput - skips process without known parent depth', () => {
 })
 
 test('parsePsOutput - line could not be parsed', () => {
-  expect(() => ParsePsOutput.parsePsOutput('10 1 0.0', 10, {})).toThrow(
-    'line could not be parsed',
-  )
+  expect(() => ParsePsOutput.parsePsOutput('10 1 0.0', 10, {})).toThrow('line could not be parsed')
 })

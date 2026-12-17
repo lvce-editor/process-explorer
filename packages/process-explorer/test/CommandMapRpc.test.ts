@@ -10,31 +10,13 @@ import * as KillProcess from '../src/parts/KillProcess/KillProcess.ts'
 import * as TakeHeapSnapshot from '../src/parts/TakeHeapSnapshot/TakeHeapSnapshot.ts'
 
 test('commandMap exposes rpc handoff commands', () => {
-  expect(CommandMap.commandMap['Process.createE2eFixtureProcess']).toBe(
-    E2eFixtureProcess.createE2eFixtureProcess,
-  )
-  expect(CommandMap.commandMap['Process.disposeE2eFixtureProcess']).toBe(
-    E2eFixtureProcess.disposeE2eFixtureProcess,
-  )
-  expect(
-    CommandMap.commandMap[
-      'HandleElectronMessagePort.handleElectronMessagePort'
-    ],
-  ).toBe(HandleElectronMessagePort.handleElectronMessagePort)
-  expect(CommandMap.commandMap['HandleMessagePort.handleMessagePort']).toBe(
-    HandleMessagePort.handleMessagePort,
-  )
-  expect(CommandMap.commandMap['HandleSocket.handleSocket']).toBe(
-    HandleSocket.handleSocket,
-  )
-  expect(CommandMap.commandMap['HandleWebSocket.handleWebSocket']).toBe(
-    HandleWebSocket.handleWebSocket,
-  )
+  expect(CommandMap.commandMap['Process.createE2eFixtureProcess']).toBe(E2eFixtureProcess.createE2eFixtureProcess)
+  expect(CommandMap.commandMap['Process.disposeE2eFixtureProcess']).toBe(E2eFixtureProcess.disposeE2eFixtureProcess)
+  expect(CommandMap.commandMap['HandleElectronMessagePort.handleElectronMessagePort']).toBe(HandleElectronMessagePort.handleElectronMessagePort)
+  expect(CommandMap.commandMap['HandleMessagePort.handleMessagePort']).toBe(HandleMessagePort.handleMessagePort)
+  expect(CommandMap.commandMap['HandleSocket.handleSocket']).toBe(HandleSocket.handleSocket)
+  expect(CommandMap.commandMap['HandleWebSocket.handleWebSocket']).toBe(HandleWebSocket.handleWebSocket)
   expect(CommandMap.commandMap['Process.kill']).toBe(KillProcess.killProcess)
-  expect(CommandMap.commandMap['Process.takeHeapSnapshot']).toBe(
-    TakeHeapSnapshot.takeHeapSnapshot,
-  )
-  expect(CommandMap.commandMap['Process.debugProcess']).toBe(
-    DebugProcess.debugProcess,
-  )
+  expect(CommandMap.commandMap['Process.takeHeapSnapshot']).toBe(TakeHeapSnapshot.takeHeapSnapshot)
+  expect(CommandMap.commandMap['Process.debugProcess']).toBe(DebugProcess.debugProcess)
 })

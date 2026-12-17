@@ -4,9 +4,7 @@ import * as HandleMessagePort from '../src/parts/HandleMessagePort/HandleMessage
 import * as HandleSocket from '../src/parts/HandleSocket/HandleSocket.ts'
 
 test('handleElectronMessagePort - invalid message port', async () => {
-  await expect(
-    HandleElectronMessagePort.handleElectronMessagePort(undefined),
-  ).rejects.toThrow()
+  await expect(HandleElectronMessagePort.handleElectronMessagePort(undefined)).rejects.toThrow()
 })
 
 test('handleMessagePort - invalid message port', async () => {

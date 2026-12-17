@@ -21,7 +21,5 @@ test('set, invoke and dispose', async () => {
 
   expect(rpc.dispose).toHaveBeenCalledTimes(1)
   expect(RemoteProcessExplorer.has()).toBe(false)
-  await expect(RemoteProcessExplorer.invoke('test')).rejects.toThrow(
-    'RemoteProcessExplorerModule is not initialized',
-  )
+  await expect(RemoteProcessExplorer.invoke('test')).rejects.toThrow('RemoteProcessExplorerModule is not initialized')
 })

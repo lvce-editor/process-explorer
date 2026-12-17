@@ -7,9 +7,7 @@ import * as DiffType from '../src/parts/DiffType/DiffType.ts'
 test('applyRender - filters empty render commands', () => {
   const state = createDefaultState()
 
-  expect(ApplyRender.applyRender(state, state, [DiffType.RenderFocus])).toEqual(
-    [],
-  )
+  expect(ApplyRender.applyRender(state, state, [DiffType.RenderFocus])).toEqual([])
 })
 
 test('applyRender - returns render commands', () => {
@@ -20,7 +18,7 @@ test('applyRender - returns render commands', () => {
     focusedIndex: 0,
   }
 
-  expect(
-    ApplyRender.applyRender(oldState, newState, [DiffType.RenderFocus]),
-  ).toEqual([[ViewletCommand.FocusSelector, newState.uid, '[data-index="0"]']])
+  expect(ApplyRender.applyRender(oldState, newState, [DiffType.RenderFocus])).toEqual([
+    [ViewletCommand.FocusSelector, newState.uid, '[data-index="0"]'],
+  ])
 })

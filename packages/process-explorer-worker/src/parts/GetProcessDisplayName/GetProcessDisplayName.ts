@@ -2,15 +2,9 @@ import * as ConfiguredProcessNames from '../ConfiguredProcessNames/ConfiguredPro
 import * as GetFallbackPatternName from '../GetFallbackPatternName/GetFallbackPatternName.ts'
 import * as GetPatternName from '../GetPatternName/GetPatternName.ts'
 
-const remoteSshProcessNames = new Set([
-  'extension-builtin.remote-ssh:remote-SSH',
-  'extension-builtin.remote-ssh:-remote-SSH',
-])
+const remoteSshProcessNames = new Set(['extension-builtin.remote-ssh:remote-SSH', 'extension-builtin.remote-ssh:-remote-SSH'])
 
-export const getPidMapName = (
-  pid: number,
-  pidMap: Readonly<Record<number, string>>,
-): string => {
+export const getPidMapName = (pid: number, pidMap: Readonly<Record<number, string>>): string => {
   const processName = pidMap[pid] || '<unknown>'
   if (remoteSshProcessNames.has(processName)) {
     return 'remote-ssh'
@@ -18,12 +12,7 @@ export const getPidMapName = (
   return processName
 }
 
-export const getName = (
-  pid: number,
-  cmd: string,
-  rootPid: number,
-  pidMap: Readonly<Record<number, string>>,
-): string => {
+export const getName = (pid: number, cmd: string, rootPid: number, pidMap: Readonly<Record<number, string>>): string => {
   if (pid === rootPid) {
     return 'main'
   }
@@ -31,8 +20,7 @@ export const getName = (
   if (patternName) {
     return patternName
   }
-  const configuredProcessName =
-    ConfiguredProcessNames.getConfiguredProcessName(cmd)
+  const configuredProcessName = ConfiguredProcessNames.getConfiguredProcessName(cmd)
   if (configuredProcessName) {
     return configuredProcessName
   }

@@ -4,15 +4,8 @@ import * as Exit from '../Exit/Exit.ts'
 
 type IpcWithClose =
   | {
-      readonly addEventListener: (
-        type: string,
-        listener: () => void,
-        options?: { readonly once?: boolean },
-      ) => void
-      readonly removeEventListener?: (
-        type: string,
-        listener: () => void,
-      ) => void
+      readonly addEventListener: (type: string, listener: () => void, options?: { readonly once?: boolean }) => void
+      readonly removeEventListener?: (type: string, listener: () => void) => void
     }
   | {
       readonly on: (type: string, listener: () => void) => void

@@ -3,10 +3,7 @@ import { readFile, readdir, readlink } from 'node:fs/promises'
 const socketRegex = /^socket:\[(\d+)\]$/
 const whitespaceRegex = /\s+/
 
-export const parseProcNetTcp = (
-  content: string,
-  socketInodes: ReadonlySet<string>,
-): readonly number[] => {
+export const parseProcNetTcp = (content: string, socketInodes: ReadonlySet<string>): readonly number[] => {
   const ports: number[] = []
   const lines = content.split('\n').slice(1)
   for (const line of lines) {
@@ -30,9 +27,7 @@ export const parseProcNetTcp = (
 const getSocketInodes = async (pid: number): Promise<ReadonlySet<string>> => {
   const directory = `/proc/${pid}/fd`
   const entries = await readdir(directory)
-  const links = await Promise.allSettled(
-    entries.map((entry) => readlink(`${directory}/${entry}`)),
-  )
+  const links = await Promise.allSettled(entries.map((entry) => readlink(`${directory}/${entry}`)))
   const inodes = new Set<string>()
   for (const link of links) {
     if (link.status !== 'fulfilled') {
@@ -54,19 +49,11 @@ const readNetworkTable = async (path: string): Promise<string> => {
   }
 }
 
-export const getLinuxProcessListeningPorts = async (
-  pid: number,
-): Promise<readonly number[]> => {
+export const getLinuxProcessListeningPorts = async (pid: number): Promise<readonly number[]> => {
   try {
     const socketInodes = await getSocketInodes(pid)
-    const [tcp, tcp6] = await Promise.all([
-      readNetworkTable(`/proc/${pid}/net/tcp`),
-      readNetworkTable(`/proc/${pid}/net/tcp6`),
-    ])
-    return [
-      ...parseProcNetTcp(tcp, socketInodes),
-      ...parseProcNetTcp(tcp6, socketInodes),
-    ]
+    const [tcp, tcp6] = await Promise.all([readNetworkTable(`/proc/${pid}/net/tcp`), readNetworkTable(`/proc/${pid}/net/tcp6`)])
+    return [...parseProcNetTcp(tcp, socketInodes), ...parseProcNetTcp(tcp6, socketInodes)]
   } catch {
     return []
   }

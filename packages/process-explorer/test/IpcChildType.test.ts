@@ -14,21 +14,13 @@ test('Auto - node worker', () => {
 })
 
 test('Auto - node forked process', () => {
-  process.argv = [
-    'node',
-    'processExplorerMain.js',
-    '--ipc-type=node-forked-process',
-  ]
+  process.argv = ['node', 'processExplorerMain.js', '--ipc-type=node-forked-process']
 
   expect(IpcChildType.Auto()).toBe(IpcChildType.NodeForkedProcess)
 })
 
 test('Auto - electron utility process', () => {
-  process.argv = [
-    'node',
-    'processExplorerMain.js',
-    '--ipc-type=electron-utility-process',
-  ]
+  process.argv = ['node', 'processExplorerMain.js', '--ipc-type=electron-utility-process']
 
   expect(IpcChildType.Auto()).toBe(IpcChildType.ElectronUtilityProcess)
 })

@@ -16,16 +16,10 @@ import * as RemoteProcessExplorer from '../RemoteProcessExplorer/RemoteProcessEx
 import * as ReparentSharedProcessChildren from '../ReparentSharedProcessChildren/ReparentSharedProcessChildren.ts'
 
 interface ProcessExplorerRpc {
-  readonly invoke: <Result>(
-    method: string,
-    ...params: readonly unknown[]
-  ) => Promise<Result>
+  readonly invoke: <Result>(method: string, ...params: readonly unknown[]) => Promise<Result>
 }
 
-const getFocusedIndex = (
-  oldFocusedIndex: number,
-  visibleProcesses: readonly ProcessInfo[],
-): number => {
+const getFocusedIndex = (oldFocusedIndex: number, visibleProcesses: readonly ProcessInfo[]): number => {
   if (visibleProcesses.length === 0) {
     return -1
   }
@@ -41,24 +35,12 @@ const listProcesses = async (
   pidMap?: Readonly<Record<number, string>>,
 ): Promise<readonly ProcessInfo[]> => {
   if (pidMap) {
-    return processExplorer.invoke(
-      'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage',
-      rootPid,
-      false,
-      pidMap,
-    )
+    return processExplorer.invoke('ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage', rootPid, false, pidMap)
   }
-  return processExplorer.invoke(
-    'ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage',
-    rootPid,
-    false,
-  )
+  return processExplorer.invoke('ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage', rootPid, false)
 }
 
-const normalizeProcesses = (
-  processes: readonly ProcessInfo[],
-  source: 'local' | 'remote',
-): readonly ProcessInfo[] =>
+const normalizeProcesses = (processes: readonly ProcessInfo[], source: 'local' | 'remote'): readonly ProcessInfo[] =>
   processes.map((process) => ({
     ...process,
     parentTreeId: process.ppid,
@@ -67,11 +49,7 @@ const normalizeProcesses = (
     treeId: process.pid,
   }))
 
-const getRootPid = async (
-  processExplorer: ProcessExplorerRpc,
-  rootPid: number,
-  includeElectronData: boolean,
-): Promise<number> => {
+const getRootPid = async (processExplorer: ProcessExplorerRpc, rootPid: number, includeElectronData: boolean): Promise<number> => {
   if (rootPid !== -1) {
     return rootPid
   }
@@ -80,9 +58,7 @@ const getRootPid = async (
   })
 }
 
-export const refresh = async (
-  state: ProcessExplorerState,
-): Promise<ProcessExplorerState> => {
+export const refresh = async (state: ProcessExplorerState): Promise<ProcessExplorerState> => {
   const {
     collapsedPids,
     displayNameCache: stateDisplayNameCache,
@@ -102,77 +78,34 @@ export const refresh = async (
   try {
     await InitializeProcessExplorer.initializeProcessExplorer(platform)
     const includeElectronData = platform === PlatformType.Electron
-    const rootPid = await getRootPid(
-      ProcessExplorerModule,
-      stateRootPid,
-      includeElectronData,
-    )
-    const pidMap: Readonly<Record<number, string>> | undefined =
-      includeElectronData
-        ? await MainProcess.invoke('CreatePidMap.createPidMap')
-        : undefined
-    const processes = normalizeProcesses(
-      await listProcesses(ProcessExplorerModule, rootPid, pidMap),
-      'local',
-    )
-    const frontendMemoryProcesses = includeFrontendMemoryUsage
-      ? await GetFrontendMemoryUsage.getFrontendMemoryUsage(rootPid)
-      : []
-    const displayNameCacheDraft = Object.assign(
-      Object.create(null),
-      stateDisplayNameCache,
-    )
+    const rootPid = await getRootPid(ProcessExplorerModule, stateRootPid, includeElectronData)
+    const pidMap: Readonly<Record<number, string>> | undefined = includeElectronData
+      ? await MainProcess.invoke('CreatePidMap.createPidMap')
+      : undefined
+    const processes = normalizeProcesses(await listProcesses(ProcessExplorerModule, rootPid, pidMap), 'local')
+    const frontendMemoryProcesses = includeFrontendMemoryUsage ? await GetFrontendMemoryUsage.getFrontendMemoryUsage(rootPid) : []
+    const displayNameCacheDraft = Object.assign(Object.create(null), stateDisplayNameCache)
     const namedProcesses = processes.map((process) => {
-      const name = GetProcessDisplayNameCached.getName(
-        process.pid,
-        process.cmd,
-        rootPid,
-        pidMap || {},
-        displayNameCacheDraft,
-      )
+      const name = GetProcessDisplayNameCached.getName(process.pid, process.cmd, rootPid, pidMap || {}, displayNameCacheDraft)
       return { ...process, name }
     })
     const allProcesses = [...namedProcesses, ...frontendMemoryProcesses]
     const localProcesses =
-      platform === PlatformType.Electron
-        ? ReparentSharedProcessChildren.reparentSharedProcessChildren(
-            allProcesses,
-          )
-        : allProcesses
+      platform === PlatformType.Electron ? ReparentSharedProcessChildren.reparentSharedProcessChildren(allProcesses) : allProcesses
     let displayedProcesses = localProcesses
     if (platform === PlatformType.Electron && RemoteProcessExplorer.has()) {
       const remoteRootPid = await getRootPid(RemoteProcessExplorer, -1, false)
-      const remoteProcesses = normalizeProcesses(
-        await listProcesses(RemoteProcessExplorer, remoteRootPid),
-        'remote',
-      )
+      const remoteProcesses = normalizeProcesses(await listProcesses(RemoteProcessExplorer, remoteRootPid), 'remote')
       const namedRemoteProcesses = remoteProcesses.map((process) => {
-        const name = GetProcessDisplayNameCached.getName(
-          process.pid,
-          process.cmd,
-          remoteRootPid,
-          {},
-          displayNameCacheDraft,
-        )
+        const name = GetProcessDisplayNameCached.getName(process.pid, process.cmd, remoteRootPid, {}, displayNameCacheDraft)
         return { ...process, name }
       })
-      displayedProcesses = GroupProcesses.groupProcesses(
-        localProcesses,
-        rootPid,
-        namedRemoteProcesses,
-        remoteRootPid,
-      )
+      displayedProcesses = GroupProcesses.groupProcesses(localProcesses, rootPid, namedRemoteProcesses, remoteRootPid)
     }
-    const visibleProcesses = GetVisibleProcesses.getVisibleProcesses(
-      displayedProcesses,
-      collapsedPids,
-      rootPid,
-    )
+    const visibleProcesses = GetVisibleProcesses.getVisibleProcesses(displayedProcesses, collapsedPids, rootPid)
     return {
       ...state,
-      displayNameCache: GetProcessDisplayNameCached.trimCache(
-        displayNameCacheDraft,
-      ),
+      displayNameCache: GetProcessDisplayNameCached.trimCache(displayNameCacheDraft),
       errorCode: '',
       errorCodeFrame: '',
       errorMessage: '',
@@ -182,20 +115,14 @@ export const refresh = async (
       message: '',
       processes: displayedProcesses,
       rootPid,
-      uniqueIndents: GetUniqueIndents.getUniqueIndents(
-        visibleProcesses,
-        uniqueIndents,
-      ),
+      uniqueIndents: GetUniqueIndents.getUniqueIndents(visibleProcesses, uniqueIndents),
       visibleProcesses,
     }
   } catch (error) {
     const prettyError = await PrepareError.prepareError(error)
     return {
       ...state,
-      errorCode: GetErrorCode.getErrorCode(
-        error,
-        ErrorCodes.ProcessExplorerRefreshFailed,
-      ),
+      errorCode: GetErrorCode.getErrorCode(error, ErrorCodes.ProcessExplorerRefreshFailed),
       errorCodeFrame: prettyError.codeFrame || '',
       errorMessage: prettyError.message || PrepareError.getErrorMessage(error),
       errorStack: prettyError.stack || '',

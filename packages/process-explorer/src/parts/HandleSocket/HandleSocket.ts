@@ -5,14 +5,8 @@ import * as RpcRegistry from '../RpcRegistry/RpcRegistry.ts'
 
 export const { createSocketRpc } = CreateSocketRpc
 
-export const handleSocket = async (
-  webSocket: unknown,
-  rpcId?: number,
-): Promise<void> => {
+export const handleSocket = async (webSocket: unknown, rpcId?: number): Promise<void> => {
   Assert.object(webSocket)
-  const rpc = await CreateSocketRpc.createSocketRpc(
-    WebSocketRpcParent.create,
-    webSocket as Readonly<WebSocket>,
-  )
+  const rpc = await CreateSocketRpc.createSocketRpc(WebSocketRpcParent.create, webSocket as Readonly<WebSocket>)
   RpcRegistry.setRpc(rpc, rpcId)
 }
