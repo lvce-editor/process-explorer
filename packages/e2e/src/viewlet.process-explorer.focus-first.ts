@@ -4,10 +4,11 @@ export const name = 'viewlet.process-explorer.focus-first'
 
 const defaultUpdateInterval = 1000
 
-export const test: Test = async ({ expect, Locator, ProcessExplorer }) => {
+export const test: Test = async ({ Command, expect, Locator, ProcessExplorer }) => {
   // arrange
   await ProcessExplorer.open()
-  await ProcessExplorer.setUpdateInterval(-1)
+  // eslint-disable-next-line e2e/prefer-typed-api -- the runtime test API (@lvce-editor/server 0.128.9) has no ProcessExplorer.setUpdateInterval
+  await Command.execute('ProcessExplorer.setUpdateInterval', -1)
 
   try {
     // act
@@ -18,6 +19,7 @@ export const test: Test = async ({ expect, Locator, ProcessExplorer }) => {
     await expect(focusedRow).toBeVisible()
     await expect(focusedRow).toHaveAttribute('tabindex', '0')
   } finally {
-    await ProcessExplorer.setUpdateInterval(defaultUpdateInterval)
+    // eslint-disable-next-line e2e/prefer-typed-api -- the runtime test API (@lvce-editor/server 0.128.9) has no ProcessExplorer.setUpdateInterval
+    await Command.execute('ProcessExplorer.setUpdateInterval', defaultUpdateInterval)
   }
 }

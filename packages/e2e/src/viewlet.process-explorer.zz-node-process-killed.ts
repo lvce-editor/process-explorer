@@ -6,7 +6,8 @@ export const test: Test = async ({ Command, ComponentState, ContextMenu, expect,
   // arrange
   await ProcessExplorer.open()
   // Keep the selected row stable while clicking and opening its context menu.
-  await ProcessExplorer.setUpdateInterval(-1)
+  // eslint-disable-next-line e2e/prefer-typed-api -- the runtime test API (@lvce-editor/server 0.128.9) has no ProcessExplorer.setUpdateInterval
+  await Command.execute('ProcessExplorer.setUpdateInterval', -1)
   try {
     await ProcessExplorer.refresh()
     // The server also mentions the entry point in its --process-explorer flag.
@@ -48,6 +49,7 @@ export const test: Test = async ({ Command, ComponentState, ContextMenu, expect,
     await expect(table).toBeVisible()
     await expect(processExplorerProcess).toBeVisible()
   } finally {
-    await ProcessExplorer.setUpdateInterval(1000)
+    // eslint-disable-next-line e2e/prefer-typed-api -- the runtime test API (@lvce-editor/server 0.128.9) has no ProcessExplorer.setUpdateInterval
+    await Command.execute('ProcessExplorer.setUpdateInterval', 1000)
   }
 }

@@ -8,7 +8,8 @@ export const test: Test = async ({ Command, Developer, expect, Locator, ProcessE
   const childIndex = 1
   const child = Locator('.ProcessExplorerRow[data-index="1"]')
   try {
-    await ProcessExplorer.setUpdateInterval(-1)
+    // eslint-disable-next-line e2e/prefer-typed-api -- the runtime test API (@lvce-editor/server 0.128.9) has no ProcessExplorer.setUpdateInterval
+    await Command.execute('ProcessExplorer.setUpdateInterval', -1)
     await Command.execute('ProcessExplorer.setRootProcessId', -1)
     await ProcessExplorer.refresh()
     await ProcessExplorer.expandAll()
@@ -29,7 +30,8 @@ export const test: Test = async ({ Command, Developer, expect, Locator, ProcessE
   } finally {
     await ProcessExplorer.expandAll()
     await Command.execute('ProcessExplorer.setRootProcessId', -1)
-    await ProcessExplorer.setUpdateInterval(1000)
+    // eslint-disable-next-line e2e/prefer-typed-api -- the runtime test API (@lvce-editor/server 0.128.9) has no ProcessExplorer.setUpdateInterval
+    await Command.execute('ProcessExplorer.setUpdateInterval', 1000)
     await ProcessExplorer.refresh()
   }
 }
