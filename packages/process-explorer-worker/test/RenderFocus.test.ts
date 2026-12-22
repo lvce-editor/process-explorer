@@ -11,7 +11,7 @@ test('renderFocus - not focused', () => {
     focusedIndex: 0,
   }
 
-  expect(RenderFocus.renderFocus(oldState, newState)).toEqual([])
+  expect(RenderFocus.renderFocus(oldState, newState)).toStrictEqual([])
 })
 
 test('renderFocus - focused index unchanged', () => {
@@ -24,7 +24,7 @@ test('renderFocus - focused index unchanged', () => {
     focused: true,
   }
 
-  expect(RenderFocus.renderFocus(oldState, newState)).toEqual([])
+  expect(RenderFocus.renderFocus(oldState, newState)).toStrictEqual([])
 })
 
 test('renderFocus - focus selected row when entering focus context', () => {
@@ -38,7 +38,7 @@ test('renderFocus - focus selected row when entering focus context', () => {
     focused: true,
   }
 
-  expect(RenderFocus.renderFocus(oldState, newState)).toEqual([ViewletCommand.FocusSelector, newState.uid, '[data-index="1"]'])
+  expect(RenderFocus.renderFocus(oldState, newState)).toStrictEqual([ViewletCommand.FocusSelector, newState.uid, '[data-index="1"]'])
 })
 
 test('renderFocus - focus table', () => {
@@ -52,7 +52,7 @@ test('renderFocus - focus table', () => {
     focusedIndex: -1,
   }
 
-  expect(RenderFocus.renderFocus(oldState, newState)).toEqual([ViewletCommand.FocusSelector, newState.uid, '.ProcessExplorerTable'])
+  expect(RenderFocus.renderFocus(oldState, newState)).toStrictEqual([ViewletCommand.FocusSelector, newState.uid, '.ProcessExplorerTable'])
 })
 
 test('renderFocus - focus row', () => {
@@ -66,5 +66,5 @@ test('renderFocus - focus row', () => {
     focusedIndex: 2,
   }
 
-  expect(RenderFocus.renderFocus(oldState, newState)).toEqual([ViewletCommand.FocusSelector, newState.uid, '[data-index="2"]'])
+  expect(RenderFocus.renderFocus(oldState, newState)).toStrictEqual([ViewletCommand.FocusSelector, newState.uid, '[data-index="2"]'])
 })

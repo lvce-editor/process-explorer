@@ -59,8 +59,8 @@ test('handleArrowLeft collapses expanded process', () => {
     visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [], 1),
   }
   const result = HandleArrowLeft.handleArrowLeft(state)
-  expect(result.collapsedPids).toEqual([2])
-  expect(result.visibleProcesses.map((process) => process.pid)).toEqual([1, 2])
+  expect(result.collapsedPids).toStrictEqual([2])
+  expect(result.visibleProcesses.map((process) => process.pid)).toStrictEqual([1, 2])
 })
 
 test('handleArrowLeft focuses parent for leaf', () => {

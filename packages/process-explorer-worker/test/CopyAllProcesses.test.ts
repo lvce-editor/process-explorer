@@ -39,7 +39,7 @@ test('copyAllProcesses', async () => {
   }
   const result = await CopyAllProcesses.copyAllProcesses(state)
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'Name\tPID\tMemory\nmain\t1\t1 B\nchild\t2\t2.5 MB']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'Name\tPID\tMemory\nmain\t1\t1 B\nchild\t2\t2.5 MB']])
 })
 
 test('copyAllProcesses - no processes', async () => {
@@ -48,5 +48,5 @@ test('copyAllProcesses - no processes', async () => {
   })
   const state = createDefaultState()
   await CopyAllProcesses.copyAllProcesses(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'Name\tPID\tMemory']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'Name\tPID\tMemory']])
 })

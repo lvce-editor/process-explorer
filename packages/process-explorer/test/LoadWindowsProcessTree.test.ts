@@ -13,7 +13,7 @@ import * as LoadWindowsProcessTree from '../src/parts/LoadWindowsProcessTree/Loa
 test('loadWindowProcessTree', async () => {
   const module = await LoadWindowsProcessTree.loadWindowProcessTree()
 
-  expect(module).toEqual(
+  expect(module).toStrictEqual(
     expect.objectContaining({
       getProcessList: expect.any(Function),
     }),

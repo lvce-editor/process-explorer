@@ -52,7 +52,7 @@ test('listProcessesWithMemoryUsage - reads command lines only for the selected t
     ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {
       20: 'shared-process',
     }),
-  ).resolves.toEqual([
+  ).resolves.toStrictEqual([
     {
       cmd: 'electron .',
       depth: 1,
@@ -83,7 +83,7 @@ test('listProcessesWithMemoryUsage - uses the process name when cmdline is empty
     return ''
   })
 
-  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toStrictEqual([
     {
       cmd: 'kernel worker',
       depth: 1,
@@ -107,7 +107,7 @@ test('listProcessesWithMemoryUsage - falls back to RSS when PSS is unavailable',
     throw new NodeError('EACCES')
   })
 
-  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toStrictEqual([
     {
       cmd: 'main',
       depth: 1,
@@ -143,7 +143,7 @@ test('listProcessesWithMemoryUsage - ignores a process that exits while reading 
     throw new NodeError('ESRCH')
   })
 
-  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toEqual([])
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(10, {})).resolves.toStrictEqual([])
 })
 
 test('listProcessesWithMemoryUsage - rejects an invalid stat file', async () => {

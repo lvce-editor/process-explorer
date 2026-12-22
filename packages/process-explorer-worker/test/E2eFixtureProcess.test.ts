@@ -17,7 +17,7 @@ test('createE2eFixtureProcess', async () => {
   invoke.mockResolvedValue(123)
 
   const state = createDefaultState()
-  await expect(E2eFixtureProcess.createE2eFixtureProcess(state, 'test-marker')).resolves.toEqual({
+  await expect(E2eFixtureProcess.createE2eFixtureProcess(state, 'test-marker')).resolves.toStrictEqual({
     ...state,
     rootPid: 123,
   })

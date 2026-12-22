@@ -51,12 +51,12 @@ const processes = [
 
 test('getVisibleProcesses', () => {
   const visible = GetVisibleProcesses.getVisibleProcesses(processes, [], 1)
-  expect(visible.map((process) => process.pid)).toEqual([1, 2, 3])
-  expect(visible.map((process) => process.depth)).toEqual([1, 2, 3])
-  expect(visible.map((process) => process.flags)).toEqual([ProcessFlag.Expanded, ProcessFlag.Expanded, ProcessFlag.None])
+  expect(visible.map((process) => process.pid)).toStrictEqual([1, 2, 3])
+  expect(visible.map((process) => process.depth)).toStrictEqual([1, 2, 3])
+  expect(visible.map((process) => process.flags)).toStrictEqual([ProcessFlag.Expanded, ProcessFlag.Expanded, ProcessFlag.None])
 
   const collapsed = GetVisibleProcesses.getVisibleProcesses(processes, [2], 1)
-  expect(collapsed.map((process) => process.pid)).toEqual([1, 2])
+  expect(collapsed.map((process) => process.pid)).toStrictEqual([1, 2])
   expect(collapsed[1]).toMatchObject({
     flags: ProcessFlag.Collapsed,
     pid: 2,
@@ -66,13 +66,13 @@ test('getVisibleProcesses', () => {
 test('getVisibleProcesses - uses first process when root pid is missing', () => {
   const visible = GetVisibleProcesses.getVisibleProcesses(processes, [], 0)
 
-  expect(visible.map((process) => process.pid)).toEqual([1, 2, 3])
+  expect(visible.map((process) => process.pid)).toStrictEqual([1, 2, 3])
 })
 
 test('getVisibleProcesses - missing root process', () => {
-  expect(GetVisibleProcesses.getVisibleProcesses(processes, [], 99)).toEqual([])
+  expect(GetVisibleProcesses.getVisibleProcesses(processes, [], 99)).toStrictEqual([])
 })
 
 test('getVisibleProcesses - returns no processes for an empty list', () => {
-  expect(GetVisibleProcesses.getVisibleProcesses([], [], 0)).toEqual([])
+  expect(GetVisibleProcesses.getVisibleProcesses([], [], 0)).toStrictEqual([])
 })

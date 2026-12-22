@@ -60,7 +60,7 @@ test('getUniqueIndents - sorts and deduplicates depths', () => {
       ],
       [],
     ),
-  ).toEqual([1, 2, 3])
+  ).toStrictEqual([1, 2, 3])
 })
 
 test('getUniqueIndents - reuses previous indents when depths are unchanged', () => {

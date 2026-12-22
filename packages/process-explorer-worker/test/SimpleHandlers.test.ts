@@ -39,7 +39,7 @@ test('handleBlur', () => {
     focused: true,
   }
 
-  expect(HandleBlur.handleBlur(state)).toEqual({
+  expect(HandleBlur.handleBlur(state)).toStrictEqual({
     ...state,
     focused: false,
   })
@@ -48,7 +48,7 @@ test('handleBlur', () => {
 test('handleFocus', () => {
   const state = createDefaultState()
 
-  expect(HandleFocus.handleFocus(state)).toEqual({
+  expect(HandleFocus.handleFocus(state)).toStrictEqual({
     ...state,
     focused: true,
   })
@@ -81,7 +81,7 @@ test('handleClickAt - string index', () => {
 })
 
 test('getMenuEntryIds', () => {
-  expect(GetMenuEntryIds.getMenuEntryIds()).toEqual([MenuEntryId.ProcessExplorer])
+  expect(GetMenuEntryIds.getMenuEntryIds()).toStrictEqual([MenuEntryId.ProcessExplorer])
 })
 
 test('processExplorer invoke - not initialized', async () => {

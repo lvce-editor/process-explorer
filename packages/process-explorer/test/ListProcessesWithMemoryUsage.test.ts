@@ -19,6 +19,6 @@ test('listProcessesWithMemoryUsage - unix selector', async () => {
 
   const processes = await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage(process.pid)
 
-  expect(processes).toEqual(expect.any(Array))
+  expect(processes).toStrictEqual(expect.any(Array))
   expect(mockMainProcessRpc.invoke).toHaveBeenCalledWith('CreatePidMap.createPidMap')
 })

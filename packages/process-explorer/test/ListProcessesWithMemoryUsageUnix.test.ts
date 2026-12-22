@@ -57,7 +57,7 @@ test('listProcessesWithMemoryUsage', async () => {
     await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
       rootPid: 1442,
     }),
-  ).toEqual([
+  ).toStrictEqual([
     {
       cmd: '/usr/libexec/gsd-keyboard',
       depth: 1,
@@ -133,7 +133,7 @@ test('listProcessesWithMemoryUsage - without electron data', async () => {
       includeElectronData: false,
       rootPid: 1442,
     }),
-  ).resolves.toEqual([
+  ).resolves.toStrictEqual([
     {
       cmd: '/usr/libexec/gsd-keyboard',
       depth: 1,
@@ -161,7 +161,7 @@ test('listProcessesWithMemoryUsage - uses memory reported by ps', async () => {
       includeElectronData: false,
       rootPid: 2127,
     }),
-  ).resolves.toEqual([
+  ).resolves.toStrictEqual([
     {
       cmd: '/usr/libexec/gsd-keyboard',
       depth: 1,
@@ -192,7 +192,7 @@ test('listProcessesWithMemoryUsage - with provided electron pid map', async () =
       includeElectronData: false,
       rootPid: 1442,
     }),
-  ).resolves.toEqual([
+  ).resolves.toStrictEqual([
     {
       cmd: 'electron',
       depth: 1,
@@ -225,7 +225,7 @@ test('listProcessesWithMemoryUsage - bug with parsing this specific line', async
     await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
       rootPid: 25_666,
     }),
-  ).toEqual([
+  ).toStrictEqual([
     {
       cmd: '/snap/code/97/usr/share/code/code --ms-enable-electron-run-as-node --max-old-space-size=3072 /snap/code/97/usr/share/code/resources/app/extensions/node_modules/typescript/lib/tsserver.js --useInferredProjectPerProjectRoot --disableAutomaticTypingAcquisition --enableTelemetry --cancellationPipeName /tmp/vscode-typescript1000/25df66cb1c287c2f519c/tscancellation-9462d6e60479e4eb5d2f.tmp* --locale en --noGetErrOnBackgroundUpdate --validateDefaultNpmLocation --useNodeIpc',
       depth: 1,
@@ -256,7 +256,7 @@ test('listProcessesWithMemoryUsage - detect chrome devtools', async () => {
     await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
       rootPid: 25_666,
     }),
-  ).toEqual([
+  ).toStrictEqual([
     {
       cmd: '/snap/code/97/usr/share/code/code --ms-enable-electron-run-as-node --max-old-space-size=3072 /snap/code/97/usr/share/code/resources/app/extensions/node_modules/typescript/lib/tsserver.js --useInferredProjectPerProjectRoot --disableAutomaticTypingAcquisition --enableTelemetry --cancellationPipeName /tmp/vscode-typescript1000/25df66cb1c287c2f519c/tscancellation-9462d6e60479e4eb5d2f.tmp* --locale en --noGetErrOnBackgroundUpdate --validateDefaultNpmLocation --useNodeIpc',
       depth: 1,

@@ -130,11 +130,11 @@ test('parsePsOutput - macos', () => {
 })
 
 test('parsePsOutput - empty output', () => {
-  expect(ParsePsOutput.parsePsOutput('', 1, {})).toEqual([])
+  expect(ParsePsOutput.parsePsOutput('', 1, {})).toStrictEqual([])
 })
 
 test('parsePsOutput - parses resident memory in bytes', () => {
-  expect(ParsePsOutput.parsePsOutput('10 1 0.0 1234 root', 10, {})).toEqual([
+  expect(ParsePsOutput.parsePsOutput('10 1 0.0 1234 root', 10, {})).toStrictEqual([
     {
       cmd: 'root',
       depth: 1,

@@ -9,7 +9,7 @@ test('getName reuses command results and preserves immutable cache state', () =>
   expect(first).toBe('pty-host')
   expect(second).toBe(first)
   expect(cacheDraft['node dist/ptyHostMain.js'].name).toBe(first)
-  expect(cache).toEqual({})
+  expect({ ...cache }).toStrictEqual({})
 })
 
 test.each(['extension-builtin.remote-ssh:remote-SSH', 'extension-builtin.remote-ssh:-remote-SSH'])(

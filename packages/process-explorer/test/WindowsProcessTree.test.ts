@@ -22,5 +22,5 @@ test('getProcessList', async () => {
   })
   const rootPid = 1
   const flags = 1
-  expect(await WindowsProcessTree.getProcessList(rootPid, flags)).toEqual([])
+  expect(await WindowsProcessTree.getProcessList(rootPid, flags)).toStrictEqual([])
 })

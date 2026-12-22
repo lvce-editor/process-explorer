@@ -64,7 +64,7 @@ test('groupProcesses creates independent local and remote trees', () => {
       source,
       treeId,
     })),
-  ).toEqual([
+  ).toStrictEqual([
     { depth: 1, name: 'Local', pid: 0, source: 'local', treeId: 'local:group' },
     { depth: 2, name: 'main', pid: 1, source: 'local', treeId: 'local:1' },
     { depth: 3, name: 'child', pid: 2, source: 'local', treeId: 'local:2' },
@@ -96,5 +96,5 @@ test('groupProcesses collapses one source without collapsing matching pids', () 
   const processes = GroupProcesses.groupProcesses(localProcesses, 1, remoteProcesses, 1)
   const visible = GetVisibleProcesses.getVisibleProcesses(processes, ['local:1'], 1)
 
-  expect(visible.map((process) => process.treeId)).toEqual(['local:group', 'local:1', 'remote:group', 'remote:1', 'remote:2'])
+  expect(visible.map((process) => process.treeId)).toStrictEqual(['local:group', 'local:1', 'remote:group', 'remote:1', 'remote:2'])
 })
