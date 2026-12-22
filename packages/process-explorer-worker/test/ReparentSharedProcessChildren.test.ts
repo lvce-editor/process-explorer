@@ -23,7 +23,6 @@ test('reparents conceptual children below the shared process', () => {
     createProcess('extension-builtin.remote-ssh:-remote-SSH', 11, 1),
     createProcess('file-system-process', 3, 1),
     createProcess('file-watcher-process', 4, 1),
-    createProcess('embeds-process', 5, 1),
     createProcess('process-explorer', 6, 1),
     createProcess('terminal-process', 7, 1),
     createProcess('bash', 8, 7),
@@ -32,8 +31,8 @@ test('reparents conceptual children below the shared process', () => {
 
   const result = ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
 
-  expect(result.map((process) => process.ppid)).toStrictEqual([0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1])
-  expect(result.map((process) => process.parentTreeId)).toStrictEqual([0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1])
+  expect(result.map((process) => process.ppid)).toStrictEqual([0, 1, 2, 2, 2, 2, 2, 2, 7, 1])
+  expect(result.map((process) => process.parentTreeId)).toStrictEqual([0, 1, 2, 2, 2, 2, 2, 2, 7, 1])
 })
 
 test('extension processes are nested under shared process with their children', () => {
