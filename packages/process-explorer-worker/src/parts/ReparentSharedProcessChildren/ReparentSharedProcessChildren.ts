@@ -1,7 +1,6 @@
 import type { ProcessInfo } from '../ProcessInfo/ProcessInfo.ts'
 
 const conceptualChildNames: readonly string[] = [
-  'embeds-process',
   'auth-process',
   'extension-builtin.remote-ssh:remote-SSH',
   'extension-builtin.remote-ssh:-remote-SSH',
