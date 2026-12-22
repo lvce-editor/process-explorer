@@ -1,4 +1,8 @@
 name: Integration
+
+permissions:
+  contents: read
+
 jobs:
   integration:
     # Keep the check names required by main branch protection.
