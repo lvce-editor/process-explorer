@@ -33,7 +33,7 @@ test('loadContent - shows unsupported message on web', async () => {
   const result = await LoadContent.loadContent(state)
   await jest.advanceTimersByTimeAsync(1000)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error: undefined,
     state: {
       ...state,

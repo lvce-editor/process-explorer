@@ -46,7 +46,7 @@ test('getMenuEntries - debuggable process', () => {
     focusedIndex: 1,
     visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [], 1),
   }
-  expect(GetMenuEntries.getMenuEntries(state)).toEqual([
+  expect(GetMenuEntries.getMenuEntries(state)).toStrictEqual([
     {
       args: [1],
       command: 'ProcessExplorer.killProcess',
@@ -96,7 +96,7 @@ test('getMenuEntries - normal process', () => {
     focusedIndex: 2,
     visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [], 1),
   }
-  expect(GetMenuEntries.getMenuEntries(state)).toEqual([
+  expect(GetMenuEntries.getMenuEntries(state)).toStrictEqual([
     {
       args: [2],
       command: 'ProcessExplorer.killProcess',
@@ -136,7 +136,7 @@ test('getMenuEntries - local renderer process', () => {
       1,
     ),
   }
-  expect(GetMenuEntries.getMenuEntries(state)).toEqual([
+  expect(GetMenuEntries.getMenuEntries(state)).toStrictEqual([
     {
       args: [1],
       command: 'ProcessExplorer.killProcess',
@@ -200,7 +200,7 @@ test('getMenuEntries - remote renderer process', () => {
       },
     ],
   }
-  expect(GetMenuEntries.getMenuEntries(state)).toEqual([
+  expect(GetMenuEntries.getMenuEntries(state)).toStrictEqual([
     {
       args: [0],
       command: 'ProcessExplorer.killProcess',
@@ -236,7 +236,7 @@ test('getMenuEntries - missing process', () => {
     focusedIndex: 99,
     visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [], 1),
   }
-  expect(GetMenuEntries.getMenuEntries(state)).toEqual([])
+  expect(GetMenuEntries.getMenuEntries(state)).toStrictEqual([])
 })
 
 test('getMenuEntries - process group', () => {
@@ -259,7 +259,7 @@ test('getMenuEntries - process group', () => {
       },
     ],
   }
-  expect(GetMenuEntries.getMenuEntries(state)).toEqual([
+  expect(GetMenuEntries.getMenuEntries(state)).toStrictEqual([
     {
       args: [0],
       command: 'ProcessExplorer.copy',

@@ -5,7 +5,7 @@ test('contributes the Process Explorer update interval setting', async () => {
   const settingsUrl = new URL('../settings.json', import.meta.url)
   const settings = JSON.parse(await readFile(settingsUrl, 'utf8'))
 
-  expect(settings).toEqual([
+  expect(settings).toStrictEqual([
     {
       category: 'workbench',
       description: 'Controls how often the Process Explorer refreshes, in milliseconds',

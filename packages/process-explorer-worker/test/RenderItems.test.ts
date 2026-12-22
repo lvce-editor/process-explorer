@@ -215,7 +215,7 @@ test('renderItems - initial is empty', () => {
     ...createDefaultState(),
     initial: true,
   }
-  expect(RenderItems.renderItems(createDefaultState(), state)).toEqual([ViewletCommand.SetDom2, 1, []])
+  expect(RenderItems.renderItems(createDefaultState(), state)).toStrictEqual([ViewletCommand.SetDom2, 1, []])
 })
 
 test('renderItems - error only', () => {
@@ -314,7 +314,7 @@ test('renderItems - unsupported message', () => {
   }
   const result = RenderItems.renderItems(createDefaultState(), state)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     ViewletCommand.SetDom2,
     1,
     [

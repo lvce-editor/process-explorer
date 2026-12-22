@@ -23,13 +23,13 @@ test('takes a heap snapshot from a node process', async () => {
   })
   let snapshotUri = ''
   try {
-    expect(child.pid).toEqual(expect.any(Number))
+    expect(child.pid).toStrictEqual(expect.any(Number))
     await once(child.stdout, 'data')
     snapshotUri = await TakeHeapSnapshot.takeHeapSnapshot(child.pid as number, `${process.execPath} -e "setInterval(() => {}, 1000)" snapshot-target`)
     expect(snapshotUri).toMatch(fileUriRegex)
     const snapshotPath = fileURLToPath(snapshotUri)
     const content = JSON.parse(await readFile(snapshotPath, 'utf8'))
-    expect(content.snapshot.meta).toEqual(expect.any(Object))
+    expect(content.snapshot.meta).toStrictEqual(expect.any(Object))
     expect(content.nodes.length).toBeGreaterThan(0)
   } finally {
     if (child.exitCode === null) {

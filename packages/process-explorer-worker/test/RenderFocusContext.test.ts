@@ -9,7 +9,7 @@ test('renderFocusContext - unchanged', () => {
     ...oldState,
   }
 
-  expect(RenderFocusContext.renderFocusContext(oldState, newState)).toEqual([])
+  expect(RenderFocusContext.renderFocusContext(oldState, newState)).toStrictEqual([])
 })
 
 test('renderFocusContext - focused', () => {
@@ -23,7 +23,7 @@ test('renderFocusContext - focused', () => {
     uid: 9,
   }
 
-  expect(RenderFocusContext.renderFocusContext(oldState, newState)).toEqual([ViewletCommand.SetFocusContext, 9, WhenExpression.FocusExplorer])
+  expect(RenderFocusContext.renderFocusContext(oldState, newState)).toStrictEqual([ViewletCommand.SetFocusContext, 9, WhenExpression.FocusExplorer])
 })
 
 test('renderFocusContext - blurred', () => {
@@ -37,5 +37,5 @@ test('renderFocusContext - blurred', () => {
     uid: 9,
   }
 
-  expect(RenderFocusContext.renderFocusContext(oldState, newState)).toEqual([ViewletCommand.SetFocusContext, 9, WhenExpression.Empty])
+  expect(RenderFocusContext.renderFocusContext(oldState, newState)).toStrictEqual([ViewletCommand.SetFocusContext, 9, WhenExpression.Empty])
 })

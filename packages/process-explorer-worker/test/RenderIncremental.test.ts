@@ -39,7 +39,7 @@ test('renderIncremental - returns patches for changed processes', () => {
   const result = renderIncremental(oldState, newState)
   expect(result[0]).toBe(ViewletCommand.SetPatches)
   expect(result[1]).toBe(123)
-  expect(result[2]).toEqual(expect.any(Array))
+  expect(result[2]).toStrictEqual(expect.any(Array))
 })
 
 test('renderIncremental - returns patches for focused row change', () => {

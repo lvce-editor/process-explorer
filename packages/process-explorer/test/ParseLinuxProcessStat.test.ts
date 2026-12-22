@@ -18,7 +18,7 @@ test('parses command names containing parentheses', () => {
     return '0'
   })
 
-  expect(ParseLinuxProcessStat.parseLinuxProcessStat(`123 (node (worker)) ${fields.join(' ')}`)).toEqual({
+  expect(ParseLinuxProcessStat.parseLinuxProcessStat(`123 (node (worker)) ${fields.join(' ')}`)).toStrictEqual({
     command: 'node (worker)',
     memory: 8192,
     pid: 123,

@@ -62,12 +62,12 @@ test('handleContextMenu', async () => {
   }
   const { uid } = state
   const result = await HandleContextMenu.handleContextMenu(state, 0, 10, 20)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     focused: false,
     focusedIndex: 0,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ContextMenu.show2',
       uid,
@@ -91,7 +91,7 @@ test('handleContextMenu - invalid index', async () => {
     visibleProcesses: GetVisibleProcesses.getVisibleProcesses(processes, [], 1),
   }
   await expect(HandleContextMenu.handleContextMenu(state, 99, 10, 20)).resolves.toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('handleContextMenu - string index', async () => {
@@ -104,12 +104,12 @@ test('handleContextMenu - string index', async () => {
   }
   const { uid } = state
   const result = await HandleContextMenu.handleContextMenu(state, '1', 10, 20)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     focused: false,
     focusedIndex: 1,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ContextMenu.show2',
       uid,
@@ -136,12 +136,12 @@ test('handleContextMenu - defaults', async () => {
   const { uid } = state
   const result = await HandleContextMenu.handleContextMenu(state)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     focused: false,
     focusedIndex: 1,
   })
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'ContextMenu.show2',
       uid,

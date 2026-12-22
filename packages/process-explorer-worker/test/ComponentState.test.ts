@@ -16,8 +16,8 @@ test('gets and sets the live component state through worker commands', async () 
   expect(commandMap['ProcessExplorer.getComponentState'](uid)).toBe(oldState)
   await commandMap['ProcessExplorer.setComponentState'](uid, newState)
 
-  expect(commandMap['ProcessExplorer.getComponentState'](uid)).toEqual(newState)
-  expect(ProcessExplorerStates.get(uid)).toEqual({
+  expect(commandMap['ProcessExplorer.getComponentState'](uid)).toStrictEqual(newState)
+  expect(ProcessExplorerStates.get(uid)).toStrictEqual({
     newState,
     oldState,
     scheduledState: newState,
@@ -26,7 +26,7 @@ test('gets and sets the live component state through worker commands', async () 
   const diff = commandMap['ProcessExplorer.diff2'](uid)
   const commands = await commandMap['ProcessExplorer.render2'](uid, diff)
   expect(JSON.stringify(commands)).toContain('Live State Error')
-  expect(ProcessExplorerStates.get(uid).oldState).toEqual(newState)
+  expect(ProcessExplorerStates.get(uid).oldState).toStrictEqual(newState)
 })
 
 test('gets the current virtual DOM from the component state', () => {

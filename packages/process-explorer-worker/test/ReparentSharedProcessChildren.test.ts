@@ -32,8 +32,8 @@ test('reparents conceptual children below the shared process', () => {
 
   const result = ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
 
-  expect(result.map((process) => process.ppid)).toEqual([0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1])
-  expect(result.map((process) => process.parentTreeId)).toEqual([0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1])
+  expect(result.map((process) => process.ppid)).toStrictEqual([0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1])
+  expect(result.map((process) => process.parentTreeId)).toStrictEqual([0, 1, 2, 2, 2, 2, 2, 2, 2, 7, 1])
 })
 
 test('extension processes are nested under shared process with their children', () => {
@@ -49,7 +49,7 @@ test('extension processes are nested under shared process with their children', 
   const reparented = ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
 
   const visible = GetVisibleProcesses.getVisibleProcesses(reparented, [], 1)
-  expect(visible.map(({ depth, name }) => ({ depth, name }))).toEqual([
+  expect(visible.map(({ depth, name }) => ({ depth, name }))).toStrictEqual([
     { depth: 1, name: 'main' },
     { depth: 2, name: 'shared-process' },
     { depth: 3, name: 'remote-ssh' },
@@ -58,8 +58,8 @@ test('extension processes are nested under shared process with their children', 
     { depth: 4, name: 'git' },
     { depth: 3, name: 'extension-builtin.other:other' },
   ])
-  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map((process) => process.name)).toEqual(['main', 'shared-process'])
-  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [3], 1).map((process) => process.name)).toEqual([
+  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map((process) => process.name)).toStrictEqual(['main', 'shared-process'])
+  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [3], 1).map((process) => process.name)).toStrictEqual([
     'main',
     'shared-process',
     'remote-ssh',
@@ -67,8 +67,8 @@ test('extension processes are nested under shared process with their children', 
     'git',
     'extension-builtin.other:other',
   ])
-  expect(processes.map((process) => process.ppid)).toEqual([0, 1, 1, 3, 1, 5, 1])
-  expect(reparented.map((process) => process.ppid)).toEqual([0, 1, 2, 3, 2, 5, 2])
+  expect(processes.map((process) => process.ppid)).toStrictEqual([0, 1, 1, 3, 1, 5, 1])
+  expect(reparented.map((process) => process.ppid)).toStrictEqual([0, 1, 2, 3, 2, 5, 2])
 })
 
 test('returns the processes unchanged when there is no shared process', () => {
@@ -87,13 +87,13 @@ test('search process is nested and collapses with shared process', () => {
   const reparented = ReparentSharedProcessChildren.reparentSharedProcessChildren(processes)
 
   const visible = GetVisibleProcesses.getVisibleProcesses(reparented, [], 1)
-  expect(visible.map(({ depth, name }) => ({ depth, name }))).toEqual([
+  expect(visible.map(({ depth, name }) => ({ depth, name }))).toStrictEqual([
     { depth: 1, name: 'main' },
     { depth: 2, name: 'shared-process' },
     { depth: 3, name: 'search-process' },
     { depth: 4, name: 'rg' },
   ])
-  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map((process) => process.name)).toEqual(['main', 'shared-process'])
+  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map((process) => process.name)).toStrictEqual(['main', 'shared-process'])
   expect(processes[2].ppid).toBe(1)
 })
 
@@ -136,19 +136,19 @@ test('auth process is nested and collapses with shared process', () => {
       name,
       pid,
     })),
-  ).toEqual([
+  ).toStrictEqual([
     { depth: 1, memory: 1, name: 'main', pid: 1 },
     { depth: 2, memory: 1, name: 'shared-process', pid: 2 },
     { depth: 3, memory: 1, name: 'auth-process', pid: 3 },
     { depth: 4, memory: 1, name: 'auth-child', pid: 4 },
     { depth: 2, memory: 1, name: 'unrelated-process', pid: 5 },
   ])
-  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map((process) => process.name)).toEqual([
+  expect(GetVisibleProcesses.getVisibleProcesses(reparented, [2], 1).map((process) => process.name)).toStrictEqual([
     'main',
     'shared-process',
     'unrelated-process',
   ])
-  expect(processes).toEqual(originalProcesses)
+  expect(processes).toStrictEqual(originalProcesses)
   expect(reparented[2].parentTreeId).toBe(2)
   expect(reparented[2].ppid).toBe(2)
 })

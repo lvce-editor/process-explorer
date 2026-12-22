@@ -22,7 +22,7 @@ jest.unstable_mockModule('node:fs/promises', () => ({
 const GetLinuxProcessListeningPorts = await import('../src/parts/GetLinuxProcessListeningPorts/GetLinuxProcessListeningPorts.ts')
 
 test('finds a process port while ignoring closed and non-socket descriptors', async () => {
-  await expect(GetLinuxProcessListeningPorts.getLinuxProcessListeningPorts(123)).resolves.toEqual([9221])
+  await expect(GetLinuxProcessListeningPorts.getLinuxProcessListeningPorts(123)).resolves.toStrictEqual([9221])
   expect(readdir).toHaveBeenCalledWith('/proc/123/fd')
   expect(readFile).toHaveBeenCalledTimes(2)
 })

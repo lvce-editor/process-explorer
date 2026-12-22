@@ -40,7 +40,7 @@ beforeEach(() => {
 test('launchProcessExplorerElectron - creates rpc and sends message port', async () => {
   const rpcs = await LaunchProcessExplorerElectron.launchProcessExplorerElectron()
 
-  expect(rpcs).toEqual({
+  expect(rpcs).toStrictEqual({
     mainProcessRpc,
     processExplorerRpc,
   })

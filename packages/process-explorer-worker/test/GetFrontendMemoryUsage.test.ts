@@ -17,7 +17,7 @@ afterEach(() => {
 test('getFrontendMemoryUsage - missing memory api', async () => {
   setPerformance({})
 
-  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([])
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toStrictEqual([])
 })
 
 test('getFrontendMemoryUsage - invalid memory api', async () => {
@@ -25,7 +25,7 @@ test('getFrontendMemoryUsage - invalid memory api', async () => {
     measureUserAgentSpecificMemory: 1,
   })
 
-  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([])
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toStrictEqual([])
 })
 
 test('getFrontendMemoryUsage - measurement rejects', async () => {
@@ -35,7 +35,7 @@ test('getFrontendMemoryUsage - measurement rejects', async () => {
     }),
   })
 
-  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([])
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toStrictEqual([])
 })
 
 test.each([undefined, '100', NaN, -1])('getFrontendMemoryUsage - invalid total bytes %#', async (bytes) => {
@@ -45,7 +45,7 @@ test.each([undefined, '100', NaN, -1])('getFrontendMemoryUsage - invalid total b
     })),
   })
 
-  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([])
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toStrictEqual([])
 })
 
 test('getFrontendMemoryUsage - window process without breakdown', async () => {
@@ -56,7 +56,7 @@ test('getFrontendMemoryUsage - window process without breakdown', async () => {
     measureUserAgentSpecificMemory,
   })
 
-  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toStrictEqual([
     {
       cmd: 'window',
       memory: 100,
@@ -158,7 +158,7 @@ test('getFrontendMemoryUsage - breakdown names and filters entries', async () =>
     })),
   })
 
-  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toEqual([
+  await expect(GetFrontendMemoryUsage.getFrontendMemoryUsage(1)).resolves.toStrictEqual([
     expect.objectContaining({
       memory: 500,
       name: 'window',

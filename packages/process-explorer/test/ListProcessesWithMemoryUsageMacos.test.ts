@@ -32,7 +32,7 @@ test('listProcessesWithMemoryUsage - uses ps resident memory on macOS', async ()
     })
   })
 
-  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({ rootPid: 100 })).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({ rootPid: 100 })).resolves.toStrictEqual([
     {
       cmd: 'Electron',
       depth: 1,

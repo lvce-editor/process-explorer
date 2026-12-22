@@ -56,10 +56,10 @@ test('entry point delegates with explicit and default options on Windows', async
     callback(list)
   })
 
-  await expect(ListProcessesWithMemoryUsageEntryPoint.listProcessesWithMemoryUsage(123, false)).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsageEntryPoint.listProcessesWithMemoryUsage(123, false)).resolves.toStrictEqual([
     { cmd: 'node', memory: 1, name: 'node', pid: 123, ppid: 0 },
   ])
-  await expect(ListProcessesWithMemoryUsageEntryPoint.listProcessesWithMemoryUsage(123)).resolves.toEqual([
+  await expect(ListProcessesWithMemoryUsageEntryPoint.listProcessesWithMemoryUsage(123)).resolves.toStrictEqual([
     { cmd: 'node', memory: 1, name: 'node', pid: 123, ppid: 0 },
   ])
 })
@@ -183,7 +183,7 @@ test('listProcessesWithMemoryUsage', async () => {
     await ListProcessesWithMemoryUsage.listProcessesWithMemoryUsage({
       rootPid: 25_666,
     }),
-  ).toEqual([
+  ).toStrictEqual([
     {
       cmd: 'C:\\Users\\test-user\\Documents\\app\\packages\\main-process\\node_modules\\electron\\dist\\electron.exe .',
       memory: 95_653_888,
@@ -254,7 +254,7 @@ test('listProcessesWithMemoryUsage - without electron data', async () => {
       includeElectronData: false,
       rootPid: 25_666,
     }),
-  ).resolves.toEqual([
+  ).resolves.toStrictEqual([
     {
       cmd: '"C:\\Users\\test-user\\Documents\\app\\packages\\main-process\\node_modules\\electron\\dist\\electron.exe" --type=gpu-process /prefetch:2',
       memory: 94_089_216,
@@ -292,7 +292,7 @@ test('listProcessesWithMemoryUsage - with provided electron pid map', async () =
       includeElectronData: false,
       rootPid: 25_666,
     }),
-  ).resolves.toEqual([
+  ).resolves.toStrictEqual([
     {
       cmd: 'electron --type=utility',
       memory: 1,

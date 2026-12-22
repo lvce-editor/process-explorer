@@ -128,7 +128,7 @@ test('refresh - web is unsupported', async () => {
 
   const result = await Refresh.refresh(state)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     initial: false,
     message: 'Process Explorer is not supported on web.',
@@ -155,7 +155,7 @@ test('refresh - success - remote', async () => {
     initial: false,
     rootPid: 1,
   })
-  expect(result.visibleProcesses.map((process) => process.pid)).toEqual([1, 2, 3])
+  expect(result.visibleProcesses.map((process) => process.pid)).toStrictEqual([1, 2, 3])
   expect(initializeProcessExplorer).toHaveBeenCalledWith(PlatformType.Remote)
   expect(getMainProcessId).toHaveBeenCalledWith({ includeElectronData: false })
   expect(listProcessesWithMemoryUsage).toHaveBeenCalledWith(1, false)
@@ -298,7 +298,7 @@ test('refresh - electron with remote workspace', async () => {
       pid,
       source,
     })),
-  ).toEqual([
+  ).toStrictEqual([
     { depth: 1, memory: 0, name: 'Local', pid: 0, source: 'local' },
     { depth: 2, memory: 1, name: 'main', pid: 1, source: 'local' },
     { depth: 3, memory: 2, name: 'shared-process', pid: 2, source: 'local' },
@@ -327,7 +327,7 @@ test('refresh - electron with remote workspace', async () => {
     collapsedPids: ['local:2'],
     platform: PlatformType.Electron,
   })
-  expect(collapsedResult.visibleProcesses.map((process) => process.name)).toEqual([
+  expect(collapsedResult.visibleProcesses.map((process) => process.name)).toStrictEqual([
     'Local',
     'main',
     'shared-process',
@@ -388,7 +388,7 @@ test('refresh - groups conceptual processes below shared process on electron', a
   })
 
   expect(result.processes.find((process) => process.pid === 11)?.ppid).toBe(10)
-  expect(result.visibleProcesses.map(({ depth, pid }) => ({ depth, pid }))).toEqual([
+  expect(result.visibleProcesses.map(({ depth, pid }) => ({ depth, pid }))).toStrictEqual([
     { depth: 1, pid: 1 },
     { depth: 2, pid: 10 },
     { depth: 3, pid: 11 },
@@ -458,8 +458,8 @@ test('refresh - includes frontend memory usage', async () => {
     includeFrontendMemoryUsage: true,
   })
 
-  expect(result.processes.map((process) => process.pid)).toEqual([1, 2, 3, 4, -1, -2])
-  expect(result.visibleProcesses.map((process) => process.pid)).toEqual([1, 2, 3, -1, -2])
+  expect(result.processes.map((process) => process.pid)).toStrictEqual([1, 2, 3, 4, -1, -2])
+  expect(result.visibleProcesses.map((process) => process.pid)).toStrictEqual([1, 2, 3, -1, -2])
 })
 
 test('refresh - no visible processes', async () => {
@@ -472,7 +472,7 @@ test('refresh - no visible processes', async () => {
   const result = await Refresh.refresh(createDefaultState())
 
   expect(result.focusedIndex).toBe(-1)
-  expect(result.visibleProcesses).toEqual([])
+  expect(result.visibleProcesses).toStrictEqual([])
 })
 
 test('refresh - clamps focused index', async () => {
@@ -607,9 +607,9 @@ test.each(['legacy label', 'node /tmp/language-server/zls'])('refresh - names re
     ...createDefaultState(),
     platform: PlatformType.Remote,
   })
-  expect(result.processes).toEqual([
+  expect(result.processes).toStrictEqual([
     { ...remoteProcesses[0], name: 'main' },
     { ...remoteProcesses[1], name: 'Zig Language Server' },
   ])
-  expect(remoteProcesses.map((process) => process.name)).toEqual([name, name])
+  expect(remoteProcesses.map((process) => process.name)).toStrictEqual([name, name])
 })

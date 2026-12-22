@@ -51,7 +51,7 @@ test('renderCss - creates unique indent classes', () => {
     ),
   }
 
-  expect(renderCss(oldState, newState)).toEqual([
+  expect(renderCss(oldState, newState)).toStrictEqual([
     ViewletCommand.SetCss,
     123,
     `.ProcessExplorerNameCell.ProcessExplorerIndent-1 {

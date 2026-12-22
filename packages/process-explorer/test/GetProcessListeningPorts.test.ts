@@ -9,7 +9,7 @@ test('returns no ports on non-Linux platforms', async () => {
   })
 
   try {
-    await expect(GetProcessListeningPorts.getProcessListeningPorts(1)).resolves.toEqual([])
+    await expect(GetProcessListeningPorts.getProcessListeningPorts(1)).resolves.toStrictEqual([])
   } finally {
     Object.defineProperty(process, 'platform', {
       configurable: true,
@@ -26,7 +26,7 @@ test('delegates to procfs on Linux', async () => {
   })
 
   try {
-    await expect(GetProcessListeningPorts.getProcessListeningPorts(-1)).resolves.toEqual([])
+    await expect(GetProcessListeningPorts.getProcessListeningPorts(-1)).resolves.toStrictEqual([])
   } finally {
     Object.defineProperty(process, 'platform', {
       configurable: true,

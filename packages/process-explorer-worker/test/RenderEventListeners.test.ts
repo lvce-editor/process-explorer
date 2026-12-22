@@ -3,7 +3,7 @@ import * as DomEventListenerFunctions from '../src/parts/DomEventListenerFunctio
 import * as RenderEventListeners from '../src/parts/RenderEventListeners/RenderEventListeners.ts'
 
 test('renderEventListeners', () => {
-  expect(RenderEventListeners.renderEventListeners()).toEqual(
+  expect(RenderEventListeners.renderEventListeners()).toStrictEqual(
     expect.arrayContaining([
       {
         name: DomEventListenerFunctions.HandleRetry,

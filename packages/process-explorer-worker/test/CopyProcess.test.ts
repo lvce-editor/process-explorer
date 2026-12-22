@@ -45,7 +45,7 @@ test('copyProcess - focused process', async () => {
   const state = createState(1)
   const result = await CopyProcess.copyProcess(state)
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'child\t2\t1.5 kB']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'child\t2\t1.5 kB']])
 })
 
 test('copyProcess - explicit index', async () => {
@@ -55,7 +55,7 @@ test('copyProcess - explicit index', async () => {
   const state = createState(1)
   const result = await CopyProcess.copyProcess(state, 0)
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'main\t1\t1 B']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'main\t1\t1 B']])
 })
 
 test('copyProcess - process group', async () => {
@@ -82,7 +82,7 @@ test('copyProcess - process group', async () => {
     ],
   }
   await CopyProcess.copyProcess(state)
-  expect(mockRpc.invocations).toEqual([['ClipBoard.writeText', 'Local']])
+  expect(mockRpc.invocations).toStrictEqual([['ClipBoard.writeText', 'Local']])
 })
 
 test('copyProcess - missing process', async () => {
@@ -92,5 +92,5 @@ test('copyProcess - missing process', async () => {
   const state = createState(99)
   const result = await CopyProcess.copyProcess(state)
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

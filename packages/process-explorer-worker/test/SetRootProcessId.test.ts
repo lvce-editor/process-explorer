@@ -6,7 +6,7 @@ test('setRootProcessId', () => {
   const state = createDefaultState()
   const result = SetRootProcessId.setRootProcessId(state, 123)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     ...state,
     rootPid: 123,
   })

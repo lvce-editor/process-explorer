@@ -6,25 +6,25 @@ const header = '  sl  local_address rem_address   st tx_queue rx_queue tr tm->wh
 test('parseProcNetTcp returns listening ports owned by the process', () => {
   const content = `${header}\n   0: 0100007F:2405 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000 0 12345 1\n   1: 0100007F:1F90 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000 0 67890 1\n`
 
-  expect(GetLinuxProcessListeningPorts.parseProcNetTcp(content, new Set(['12345']))).toEqual([9221])
+  expect(GetLinuxProcessListeningPorts.parseProcNetTcp(content, new Set(['12345']))).toStrictEqual([9221])
 })
 
 test('parseProcNetTcp ignores non-listening and malformed rows', () => {
   const content = `${header}\ninvalid\n   0: 0100007F:2405 00000000:0000 01 00000000:00000000 00:00000000 00000000  1000 0 12345 1\n`
 
-  expect(GetLinuxProcessListeningPorts.parseProcNetTcp(content, new Set(['12345']))).toEqual([])
+  expect(GetLinuxProcessListeningPorts.parseProcNetTcp(content, new Set(['12345']))).toStrictEqual([])
 })
 
 test('parseProcNetTcp ignores listening sockets without a port', () => {
   const content = `${header}\n   0: 0100007F:0000 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000 0 12345 1\n`
 
-  expect(GetLinuxProcessListeningPorts.parseProcNetTcp(content, new Set(['12345']))).toEqual([])
+  expect(GetLinuxProcessListeningPorts.parseProcNetTcp(content, new Set(['12345']))).toStrictEqual([])
 })
 
 test('getLinuxProcessListeningPorts returns an empty list when procfs is unavailable', async () => {
-  await expect(GetLinuxProcessListeningPorts.getLinuxProcessListeningPorts(-1)).resolves.toEqual([])
+  await expect(GetLinuxProcessListeningPorts.getLinuxProcessListeningPorts(-1)).resolves.toStrictEqual([])
 })
 
 test('reads listening ports for the current process', async () => {
-  await expect(GetLinuxProcessListeningPorts.getLinuxProcessListeningPorts(process.pid)).resolves.toEqual(expect.any(Array))
+  await expect(GetLinuxProcessListeningPorts.getLinuxProcessListeningPorts(process.pid)).resolves.toStrictEqual(expect.any(Array))
 })
